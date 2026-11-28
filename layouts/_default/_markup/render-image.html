@@ -1,0 +1,14 @@
+{{- $u := urls.Parse .Destination -}}
+{{- $frag := lower $u.Fragment -}}
+{{- $isWide := or (in $frag "wide") (eq $frag "wide") -}}
+{{- $isBordered := or (in $frag "border") (eq $frag "border") -}}
+{{- $src := strings.TrimSuffix (printf "#%s" $u.Fragment) .Destination -}}
+{{- $classes := slice -}}
+{{- if $isWide }}{{ $classes = $classes | append "is-wide" }}{{ end -}}
+{{- if $isBordered }}{{ $classes = $classes | append "is-bordered" }}{{ end -}}
+<figure{{ with $classes }} class="{{ delimit . " " }}"{{ end }}>
+  <img src="{{ $src | safeURL }}" alt="{{ .Text }}"{{ with .Title }} title="{{ . }}"{{ end }} loading="lazy" decoding="async">
+  {{- if or .Title .Text }}
+  <figcaption>{{ .Title | default .Text }}</figcaption>
+  {{- end }}
+</figure>

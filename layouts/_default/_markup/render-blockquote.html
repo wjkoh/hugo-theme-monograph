@@ -1,0 +1,12 @@
+{{- if eq .Type "alert" -}}
+  {{- $kind := lower .AlertType -}}
+  {{- $title := .AlertTitle | default (title $kind) -}}
+  <aside class="callout callout-{{ $kind }}" role="note" aria-label="{{ $title }}">
+    <p class="callout-title">{{ $title }}</p>
+    {{ .Text }}
+  </aside>
+{{- else -}}
+  <blockquote>
+    {{ .Text }}
+  </blockquote>
+{{- end -}}

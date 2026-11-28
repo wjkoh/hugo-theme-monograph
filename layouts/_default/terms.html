@@ -1,0 +1,19 @@
+{{ define "main" }}
+<div class="monograph-grid">
+  <header class="article-header">
+    <h1 class="article-title">{{ .Title }}</h1>
+    <p class="article-deck">Browse all {{ len .Data.Terms }} topics across {{ site.Title }}.</p>
+  </header>
+
+  <ul class="terms-grid" aria-label="{{ .Title }}">
+    {{- range .Data.Terms.Alphabetical }}
+    <li>
+      <a class="term-card" href="{{ .Page.RelPermalink }}">
+        <span>#{{ .Page.LinkTitle }}</span>
+        <span class="term-count">{{ .Count }}</span>
+      </a>
+    </li>
+    {{- end }}
+  </ul>
+</div>
+{{ end }}

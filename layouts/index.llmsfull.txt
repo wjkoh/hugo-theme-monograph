@@ -1,0 +1,22 @@
+# {{ site.Title }} — Full Corpus
+
+> {{ site.Params.description | default site.Params.homeIntro | default site.Title }}
+> Canonical Index: {{ "llms.txt" | absURL }}
+
+{{- $section := site.Params.mainSection | default "posts" -}}
+{{- range where site.RegularPages "Section" $section }}
+
+================================================================================
+TITLE: {{ .Title }}
+URL: {{ .Permalink }}
+{{- with .OutputFormats.Get "Markdown" }}
+MARKDOWN: {{ .Permalink }}
+{{- end }}
+DATE: {{ .Date.Format "2006-01-02" }}
+{{- with .Params.tags }}
+TAGS: {{ delimit . ", " }}
+{{- end }}
+================================================================================
+
+{{ .RawContent }}
+{{- end }}

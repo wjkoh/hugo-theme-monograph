@@ -1,0 +1,57 @@
+{{ define "main" }}
+<div class="monograph-grid">
+  <section class="home-hero">
+    <h1>{{ site.Params.homeHeadline | default site.Title }}</h1>
+    {{- with site.Params.homeIntro }}
+    <p class="home-hero-bio">{{ . }}</p>
+    {{- end }}
+    {{- with site.Params.social }}
+    <ul class="social-links" aria-label="Social links">
+      {{- range . }}
+      <li><a href="{{ .url }}"{{ if strings.HasPrefix .url "http" }} rel="me noopener"{{ end }}>{{ .name }}</a></li>
+      {{- end }}
+    </ul>
+    {{- end }}
+  </section>
+
+  {{- $section := site.Params.mainSection | default "posts" -}}
+  {{- $pages := where site.RegularPages "Section" $section -}}
+  <section aria-labelledby="latest-heading">
+    <h2 id="latest-heading" class="section-kicker">{{ site.Params.homeCollectionTitle | default "Latest Writing" }}</h2>
+    {{- $paginator := .Paginate $pages -}}
+    <ol class="post-list">
+      {{- range $paginator.Pages }}
+      <li class="post-card">
+        <div class="post-card-meta">
+          <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "Jan 2, 2006" }}</time>
+          <span class="meta-dot">{{ .ReadingTime }} min read</span>
+          {{- with .Params.tags }}
+          <span class="meta-dot">{{ delimit (first 3 .) ", " }}</span>
+          {{- end }}
+        </div>
+        <h3 class="post-card-title"><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
+        {{- with .Summary }}
+        <p class="post-card-summary">{{ . | plainify }}</p>
+        {{- end }}
+      </li>
+      {{- end }}
+    </ol>
+
+    {{- if gt $paginator.TotalPages 1 }}
+    <nav class="pagination" aria-label="Pagination">
+      <div>
+        {{- if $paginator.HasPrev }}
+        <a class="pagination-link" href="{{ $paginator.Prev.URL }}">← Newer</a>
+        {{- end }}
+      </div>
+      <span class="pagination-info">Page {{ $paginator.PageNumber }} of {{ $paginator.TotalPages }}</span>
+      <div>
+        {{- if $paginator.HasNext }}
+        <a class="pagination-link" href="{{ $paginator.Next.URL }}">Older →</a>
+        {{- end }}
+      </div>
+    </nav>
+    {{- end }}
+  </section>
+</div>
+{{ end }}

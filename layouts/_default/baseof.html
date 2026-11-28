@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="{{ site.Language.LanguageCode | default "en" }}" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ if .IsHome }}{{ site.Title }}{{ else }}{{ .Title }} · {{ site.Title }}{{ end }}</title>
+
+  {{- /* Prevent theme flash before first paint */ -}}
+  <script>
+    (function () {
+      try {
+        var params = new URLSearchParams(window.location.search);
+        var q = params.get("theme");
+        var saved = (q === "light" || q === "dark") ? q : localStorage.getItem("monograph-theme");
+        if (saved === "light" || saved === "dark") {
+          document.documentElement.setAttribute("data-theme", saved);
+        }
+      } catch (_) {}
+    })();
+  </script>
+
+  {{- partial "head/meta.html" . -}}
+  {{- partial "head/css.html" . -}}
+
+  {{- if or .Params.math site.Params.math -}}
+    {{- partial "katex.html" . -}}
+  {{- end -}}
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  {{- partial "header.html" . -}}
+
+  <main id="main-content">
+    {{- block "main" . }}{{ end -}}
+  </main>
+
+  {{- partial "footer.html" . -}}
+
+  {{- $js := resources.Get "js/monograph.js" | minify | fingerprint -}}
+  <script defer src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}"></script>
+
+  {{- if .Store.Get "hasMermaid" -}}
+    {{- partial "mermaid.html" . -}}
+  {{- end -}}
+</body>
+</html>

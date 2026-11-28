@@ -1,0 +1,31 @@
+# AI-agent link fetchers explicitly allowed for user-requested reads
+User-agent: Claude-User
+Allow: /
+
+User-agent: Claude-Web
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: OAI-Operator
+Allow: /
+
+User-agent: Perplexity-User
+Allow: /
+
+User-agent: Google-NotebookLM
+Allow: /
+
+User-agent: DuckAssistBot
+Allow: /
+
+User-agent: MistralAI-User
+Allow: /
+
+User-agent: *
+Allow: /
+
+Sitemap: {{ "sitemap.xml" | absURL }}
+# AI-readable site index: {{ "llms.txt" | absURL }}
+# AI-readable full corpus: {{ "llms-full.txt" | absURL }}

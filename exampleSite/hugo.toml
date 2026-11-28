@@ -1,0 +1,70 @@
+baseURL = "https://wjkoh.github.io/hugo-theme-monograph/"
+languageCode = "en-us"
+title = "Monograph"
+theme = "hugo-theme-monograph"
+enableRobotsTXT = true
+
+[pagination]
+  pagerSize = 4
+
+[outputs]
+  home = ["HTML", "RSS", "LLMSTXT", "LLMSFULL"]
+  page = ["HTML", "Markdown"]
+
+[outputFormats]
+  [outputFormats.LLMSTXT]
+    baseName = "llms"
+    isPlainText = true
+    mediaType = "text/plain"
+  [outputFormats.LLMSFULL]
+    baseName = "llms-full"
+    isPlainText = true
+    mediaType = "text/plain"
+  [outputFormats.Markdown]
+    baseName = "index"
+    isPlainText = true
+    mediaType = "text/markdown"
+
+[markup]
+  [markup.highlight]
+    noClasses = false
+    tabWidth = 2
+  [markup.goldmark]
+    [markup.goldmark.parser]
+      wrapStandAloneImageWithinParagraph = false
+    [markup.goldmark.renderer]
+      unsafe = true
+    [markup.goldmark.extensions.passthrough]
+      enable = true
+      [markup.goldmark.extensions.passthrough.delimiters]
+        block = [['\[', '\]'], ['$$', '$$']]
+        inline = [['\(', '\)']]
+
+[params]
+  author = "Alice Smith"
+  description = "Demo publication for Monograph, a standards-first Hugo theme built for long-form technical essays, wide tables, code, math, diagrams, print PDFs, and AI agents."
+  homeHeadline = "Monograph"
+  homeIntro = "A standards-first Hugo theme designed for essays, wide quantitative tables, syntax-highlighted code, KaTeX math, Mermaid diagrams, crisp US Letter printing, and AI-agent Markdown twins."
+  homeCollectionTitle = "Demo Essays & Format Tests"
+  mainSection = "posts"
+  loadWebFonts = true
+
+  [[params.menu]]
+    name = "Posts"
+    url = "/posts/"
+  [[params.menu]]
+    name = "Tags"
+    url = "/tags/"
+  [[params.menu]]
+    name = "About"
+    url = "/about/"
+
+  [[params.social]]
+    name = "GitHub"
+    url = "https://github.com/wjkoh/hugo-theme-monograph"
+  [[params.social]]
+    name = "llms.txt"
+    url = "/llms.txt"
+  [[params.social]]
+    name = "RSS"
+    url = "/index.xml"

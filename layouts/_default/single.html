@@ -1,0 +1,86 @@
+{{ define "main" }}
+<article class="monograph-grid">
+  <header class="article-header">
+    {{- if ne .Section "" }}
+    <nav aria-label="Breadcrumb">
+      <ol class="breadcrumbs">
+        <li><a href="{{ site.Home.RelPermalink }}">Home</a></li>
+        <li aria-hidden="true">/</li>
+        {{- with .Parent }}
+        <li><a href="{{ .RelPermalink }}">{{ .Title }}</a></li>
+        {{- end }}
+      </ol>
+    </nav>
+    {{- end }}
+
+    <h1 class="article-title">{{ .Title }}</h1>
+
+    {{- with .Params.summary }}
+    <p class="article-deck">{{ . }}</p>
+    {{- end }}
+
+    <div class="article-meta">
+      <div class="article-meta-left">
+        {{- if not .Date.IsZero }}
+        <time datetime="{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}">{{ .Date.Format "January 2, 2006" }}</time>
+        {{- end }}
+        {{- with (.Params.author | default site.Params.author) }}
+        <span class="meta-dot">{{ . }}</span>
+        {{- end }}
+        <span class="meta-dot">{{ .ReadingTime }} min read</span>
+        <span class="meta-dot">{{ .WordCount }} words</span>
+      </div>
+
+      <div class="article-meta-actions">
+        {{- with .OutputFormats.Get "Markdown" }}
+        <a class="meta-pill-link" href="{{ .RelPermalink }}" title="Raw Markdown for AI agents and readers">index.md</a>
+        {{- end }}
+      </div>
+    </div>
+  </header>
+
+  {{- if and (.Params.toc | default false) .TableOfContents }}
+  <details class="toc-box">
+    <summary>Contents</summary>
+    {{ .TableOfContents }}
+  </details>
+  {{- end }}
+
+  <div class="prose monograph-grid full-bleed">
+    {{ .Content }}
+  </div>
+
+  {{- if or .Params.tags (and (eq .Section (site.Params.mainSection | default "posts")) (ne .Params.citation false)) .PrevInSection .NextInSection }}
+  <footer class="article-footer">
+    {{- with .Params.tags }}
+    <ul class="tag-list" aria-label="Tags">
+      {{- range . }}
+      <li><a class="tag-pill" href="{{ (printf "/tags/%s/" (. | urlize)) | relURL }}">#{{ . }}</a></li>
+      {{- end }}
+    </ul>
+    {{- end }}
+
+    {{- if and (eq .Section (site.Params.mainSection | default "posts")) (ne .Params.citation false) }}
+      {{- partial "citation.html" . -}}
+    {{- end }}
+
+    {{- if or .PrevInSection .NextInSection }}
+    <nav class="post-nav" aria-label="Post navigation">
+      {{- with .PrevInSection }}
+      <a class="post-nav-item" href="{{ .RelPermalink }}">
+        <span class="post-nav-label">← Previous</span>
+        <span class="post-nav-title">{{ .Title }}</span>
+      </a>
+      {{- end }}
+      {{- with .NextInSection }}
+      <a class="post-nav-item is-next" href="{{ .RelPermalink }}">
+        <span class="post-nav-label">Next →</span>
+        <span class="post-nav-title">{{ .Title }}</span>
+      </a>
+      {{- end }}
+    </nav>
+    {{- end }}
+  </footer>
+  {{- end }}
+</article>
+{{ end }}

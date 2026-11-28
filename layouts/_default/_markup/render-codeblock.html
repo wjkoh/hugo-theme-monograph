@@ -1,0 +1,15 @@
+{{- if eq (lower .Type) "mermaid" -}}
+  {{- .Page.Store.Set "hasMermaid" true -}}
+  <div class="mermaid-frame" data-mermaid-source="{{ .Inner }}">
+    <pre class="mermaid">{{ .Inner }}</pre>
+  </div>
+{{- else -}}
+  {{- $lang := .Type | default "text" -}}
+  <div class="code-frame" data-lang="{{ $lang }}">
+    <div class="code-header">
+      <span class="code-lang">{{ $lang }}</span>
+      <button type="button" class="code-copy-btn" aria-label="Copy code">Copy</button>
+    </div>
+    {{- transform.Highlight .Inner $lang .Options -}}
+  </div>
+{{- end -}}

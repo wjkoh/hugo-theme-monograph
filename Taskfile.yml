@@ -1,0 +1,17 @@
+version: '3'
+
+tasks:
+  dev:
+    desc: Run Hugo dev server for exampleSite
+    cmds:
+      - hugo server --source exampleSite --themesDir ../.. --theme hugo-theme-monograph -D --bind 127.0.0.1 --port 1319 --disableFastRender
+
+  build:
+    desc: Build exampleSite cleanly for verification
+    cmds:
+      - hugo --source exampleSite --themesDir ../.. --theme hugo-theme-monograph --gc --minify --cleanDestinationDir
+
+  clean:
+    desc: Clean generated demo build files
+    cmds:
+      - rm -rf exampleSite/public exampleSite/resources qa-screenshots

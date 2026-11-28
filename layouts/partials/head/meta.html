@@ -1,0 +1,66 @@
+{{- $desc := .Params.summary | default .Params.description | default site.Params.description | default site.Title -}}
+<meta name="description" content="{{ $desc | plainify }}">
+<link rel="canonical" href="{{ .Permalink }}">
+
+{{- /* AI-agent & feed discovery links */ -}}
+{{- with .OutputFormats.Get "Markdown" }}
+<link rel="alternate" type="text/markdown" title="Markdown version of {{ $.Title }}" href="{{ .Permalink }}">
+{{- end }}
+<link rel="alternate" type="text/plain" title="llms.txt" href="{{ "llms.txt" | absURL }}">
+{{- with .OutputFormats.Get "RSS" }}
+<link rel="alternate" type="application/rss+xml" title="{{ site.Title }}" href="{{ .Permalink }}">
+{{- end }}
+
+{{- /* OpenGraph & Twitter Cards */ -}}
+<meta property="og:title" content="{{ if .IsHome }}{{ site.Title }}{{ else }}{{ .Title }}{{ end }}">
+<meta property="og:description" content="{{ $desc | plainify }}">
+<meta property="og:type" content="{{ if .IsPage }}article{{ else }}website{{ end }}">
+<meta property="og:url" content="{{ .Permalink }}">
+<meta property="og:site_name" content="{{ site.Title }}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{ if .IsHome }}{{ site.Title }}{{ else }}{{ .Title }}{{ end }}">
+<meta name="twitter:description" content="{{ $desc | plainify }}">
+
+{{- /* Optional Google Fonts (Newsreader + Inter + JetBrains Mono) with graceful system fallback */ -}}
+{{- if ne site.Params.loadWebFonts false }}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:ital,wght@0,400;0,600;1,400&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,400&display=swap" rel="stylesheet">
+{{- end }}
+
+{{- /* Structured Schema.org JSON-LD for search engines and AI agents */ -}}
+{{- if .IsPage }}
+{{- $mdOut := .OutputFormats.Get "Markdown" -}}
+{{- $ld := dict
+  "@context" "https://schema.org"
+  "@type" "BlogPosting"
+  "headline" .Title
+  "description" ($desc | plainify)
+  "url" .Permalink
+  "mainEntityOfPage" (dict "@type" "WebPage" "@id" .Permalink)
+  "wordCount" .WordCount
+  "author" (dict "@type" "Person" "name" (.Params.author | default site.Params.author | default site.Title))
+-}}
+{{- if not .Date.IsZero }}
+  {{- $ld = merge $ld (dict "datePublished" (.Date.Format "2006-01-02T15:04:05Z07:00")) -}}
+{{- end }}
+{{- if not .Lastmod.IsZero }}
+  {{- $ld = merge $ld (dict "dateModified" (.Lastmod.Format "2006-01-02T15:04:05Z07:00")) -}}
+{{- end }}
+{{- with .Params.tags }}
+  {{- $ld = merge $ld (dict "keywords" (delimit . ", ")) -}}
+{{- end }}
+{{- with $mdOut }}
+  {{- $ld = merge $ld (dict "sameAs" (slice .Permalink)) -}}
+{{- end }}
+<script type="application/ld+json">{{ $ld | jsonify | safeJS }}</script>
+{{- else }}
+{{- $ld := dict
+  "@context" "https://schema.org"
+  "@type" "WebSite"
+  "name" site.Title
+  "description" ($desc | plainify)
+  "url" site.Home.Permalink
+-}}
+<script type="application/ld+json">{{ $ld | jsonify | safeJS }}</script>
+{{- end }}

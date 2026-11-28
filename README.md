@@ -1,0 +1,94 @@
+# Monograph
+
+Created: Saturday, November 28, 2026, 2:18 PM PST
+
+A standards-first Hugo theme built from scratch for long-form technical essays, wide quantitative tables, syntax-highlighted code blocks, KaTeX math, Mermaid diagrams, US Letter printouts, and AI-agent ingestion.
+
+- **Live Demo:** https://wjkoh.github.io/hugo-theme-monograph/
+- **Design Document:** [DESIGN.md](DESIGN.md)
+- **License:** [MIT](LICENSE)
+
+## Key Features
+
+- **Pure Standard Modern CSS (`@layer`):** Zero Tailwind, zero Sass, zero external CSS frameworks, and zero `!important` cascade battles. Modular layers (`reset`, `tokens`, `base`, `layout`, `prose`, `components`, `syntax`, `print`) bundled via Hugo Pipes.
+- **Symmetric 5-Track CSS Grid Breakout:** Narrative prose stays at an ergonomic `680px` (`~66ch`) measure while wide tables, code frames, long KaTeX display equations, Mermaid diagrams, and `#wide` figures automatically expand to `920px` on desktop and collapse cleanly with zero horizontal document overflow on mobile.
+- **Readable Numeric and Prose Tables:** Right-aligned numeric columns (`---:`) render in monospace `tabular-nums` without mid-number wrapping, while prose comparison columns wrap naturally with top-aligned labels. Supports green row highlights via `<span class="row-highlight"></span>`.
+- **GitHub Light & Dark Syntax Highlighting:** Uses Hugo Chroma (`noClasses = false`) with CSS `light-dark()` colors across all token classes, paired with a language header bar and one-click copy button.
+- **Native GitHub Alerts:** Supports `> [!NOTE]`, `> [!TIP]`, `> [!IMPORTANT]`, `> [!WARNING]`, and `> [!CAUTION]` via Hugo's built-in `render-blockquote.html` hook.
+- **First-Class US Letter Print Stylesheet:** Forces crisp light paper ink even when printing from OS dark mode, wraps long code lines cleanly so nothing clips off paper, repeats table headers across page breaks, and hides screen-only chrome.
+- **AI-Agent Native Publishing:** Generates raw Markdown twins (`index.md`) beside every HTML article with `<link rel="alternate" type="text/markdown">`, site-wide `/llms.txt` and `/llms-full.txt`, Schema.org `BlogPosting` JSON-LD, and AI-fetcher-friendly `robots.txt`.
+- **Opt-In Math & Diagrams:** KaTeX loads only on pages setting `math: true` (using `\(...\)` inline and `$$...$$` display so currency `$100` never collides), and Mermaid loads only on pages containing `mermaid` fences.
+
+## Quick Start
+
+### Try the Built-In Demo Site Locally
+
+```bash
+git clone https://github.com/wjkoh/hugo-theme-monograph.git
+cd hugo-theme-monograph
+hugo server --source exampleSite --themesDir ../.. --theme hugo-theme-monograph -D
+```
+
+Or with Nix + `go-task`:
+
+```bash
+direnv allow
+task dev
+```
+
+### Use in Your Own Hugo Site
+
+Add Monograph as a Git submodule:
+
+```bash
+git submodule add https://github.com/wjkoh/hugo-theme-monograph.git themes/hugo-theme-monograph
+```
+
+Then configure `hugo.toml`:
+
+```toml
+theme = "hugo-theme-monograph"
+enableRobotsTXT = true
+
+[outputs]
+  home = ["HTML", "RSS", "LLMSTXT", "LLMSFULL"]
+  page = ["HTML", "Markdown"]
+
+[outputFormats]
+  [outputFormats.LLMSTXT]
+    baseName = "llms"
+    isPlainText = true
+    mediaType = "text/plain"
+  [outputFormats.LLMSFULL]
+    baseName = "llms-full"
+    isPlainText = true
+    mediaType = "text/plain"
+  [outputFormats.Markdown]
+    baseName = "index"
+    isPlainText = true
+    mediaType = "text/markdown"
+
+[markup]
+  [markup.highlight]
+    noClasses = false
+  [markup.goldmark]
+    [markup.goldmark.parser]
+      wrapStandAloneImageWithinParagraph = false
+    [markup.goldmark.renderer]
+      unsafe = true
+    [markup.goldmark.extensions.passthrough]
+      enable = true
+      [markup.goldmark.extensions.passthrough.delimiters]
+        block = [['\[', '\]'], ['$$', '$$']]
+        inline = [['\(', '\)']]
+```
+
+See [`exampleSite/hugo.toml`](exampleSite/hugo.toml) for the complete reference configuration.
+
+## Figure & Image Fragments
+
+Monograph's `render-image.html` supports URL fragments directly in standard Markdown image links:
+
+- `![Caption](figure.svg#border)` — adds a crisp hairline frame and soft shadow inside the prose column.
+- `![Caption](chart.svg#wide)` — expands the figure into the `920px` desktop breakout column.
+- `![Caption](chart.svg#wide-border)` — combines breakout width and border framing.

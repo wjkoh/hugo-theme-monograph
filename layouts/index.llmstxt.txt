@@ -1,0 +1,18 @@
+# {{ site.Title }}
+
+> {{ site.Params.description | default site.Params.homeIntro | default site.Title }}
+
+This site serves AI-agent-friendly raw Markdown twins for every article (`index.md` alongside each page URL) and a combined full-text corpus at `{{ "llms-full.txt" | absURL }}`.
+
+## Articles
+{{- $section := site.Params.mainSection | default "posts" -}}
+{{- range where site.RegularPages "Section" $section }}
+{{- $md := .OutputFormats.Get "Markdown" }}
+- [{{ .Title }}]({{ if $md }}{{ $md.Permalink }}{{ else }}{{ .Permalink }}{{ end }}) ({{ .Date.Format "2006-01-02" }}): {{ .Params.summary | default (.Summary | plainify) }}
+{{- end }}
+
+## Other Pages
+{{- range where site.RegularPages "Section" "ne" $section }}
+{{- $md := .OutputFormats.Get "Markdown" }}
+- [{{ .Title }}]({{ if $md }}{{ $md.Permalink }}{{ else }}{{ .Permalink }}{{ end }})
+{{- end }}

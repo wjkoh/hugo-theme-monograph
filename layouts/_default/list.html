@@ -1,0 +1,45 @@
+{{ define "main" }}
+<div class="monograph-grid">
+  <header class="article-header">
+    <h1 class="article-title">{{ .Title }}</h1>
+    {{- with .Params.description }}
+    <p class="article-deck">{{ . }}</p>
+    {{- end }}
+  </header>
+
+  {{- $paginator := .Paginate .Pages -}}
+  <ol class="post-list">
+    {{- range $paginator.Pages }}
+    <li class="post-card">
+      <div class="post-card-meta">
+        <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "Jan 2, 2006" }}</time>
+        <span class="meta-dot">{{ .ReadingTime }} min read</span>
+        {{- with .Params.tags }}
+        <span class="meta-dot">{{ delimit (first 3 .) ", " }}</span>
+        {{- end }}
+      </div>
+      <h2 class="post-card-title"><a href="{{ .RelPermalink }}">{{ .Title }}</a></h2>
+      {{- with .Summary }}
+      <p class="post-card-summary">{{ . | plainify }}</p>
+      {{- end }}
+    </li>
+    {{- end }}
+  </ol>
+
+  {{- if gt $paginator.TotalPages 1 }}
+  <nav class="pagination" aria-label="Pagination">
+    <div>
+      {{- if $paginator.HasPrev }}
+      <a class="pagination-link" href="{{ $paginator.Prev.URL }}">← Newer</a>
+      {{- end }}
+    </div>
+    <span class="pagination-info">Page {{ $paginator.PageNumber }} of {{ $paginator.TotalPages }}</span>
+    <div>
+      {{- if $paginator.HasNext }}
+      <a class="pagination-link" href="{{ $paginator.Next.URL }}">Older →</a>
+      {{- end }}
+    </div>
+  </nav>
+  {{- end }}
+</div>
+{{ end }}

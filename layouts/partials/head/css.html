@@ -1,0 +1,22 @@
+{{- $files := slice
+  "css/00-layers.css"
+  "css/01-reset.css"
+  "css/02-tokens.css"
+  "css/03-base.css"
+  "css/04-layout.css"
+  "css/05-prose.css"
+  "css/06-components.css"
+  "css/07-syntax.css"
+  "css/08-print.css"
+-}}
+{{- $parts := slice -}}
+{{- range $files -}}
+  {{- with resources.Get . -}}
+    {{- $parts = $parts | append . -}}
+  {{- end -}}
+{{- end -}}
+{{- with resources.Get "css/custom.css" -}}
+  {{- $parts = $parts | append . -}}
+{{- end -}}
+{{- $bundle := $parts | resources.Concat "css/monograph.css" | minify | fingerprint -}}
+<link rel="stylesheet" href="{{ $bundle.RelPermalink }}" integrity="{{ $bundle.Data.Integrity }}">

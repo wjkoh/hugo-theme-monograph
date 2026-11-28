@@ -1,0 +1,20 @@
+{{- $author := .Params.author | default site.Params.author | default site.Title -}}
+{{- $year := .Date.Format "2006" -}}
+{{- $dateFull := .Date.Format "2006, January 2" -}}
+{{- $slugKey := replaceRE "[^a-zA-Z0-9]+" "" (lower (path.Base .RelPermalink)) -}}
+{{- $bibKey := printf "%s%s" $year (substr $slugKey 0 18) -}}
+<section class="citation-box" aria-label="Citation">
+  <p class="citation-header">Cite This Article</p>
+  <p class="citation-apa">
+    {{ $author }}. ({{ $dateFull }}). <em>{{ .Title }}</em>. {{ site.Title }}. {{ .Permalink }}
+  </p>
+  <details class="citation-bibtex">
+    <summary>BibTeX</summary>
+    <pre><code>@misc{monograph{{ $bibKey }},
+  author = { {{- $author -}} },
+  title  = { {{- .Title -}} },
+  year   = { {{- $year -}} },
+  url    = { {{- .Permalink -}} }
+}</code></pre>
+  </details>
+</section>

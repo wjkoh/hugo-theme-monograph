@@ -1,0 +1,18 @@
+<header class="site-header monograph-grid">
+  <div class="site-header-inner">
+    <a class="site-brand" href="{{ site.Home.RelPermalink }}">{{ site.Title }}</a>
+    <div class="site-nav-group">
+      {{- with site.Params.menu }}
+      <nav aria-label="Primary">
+        <ul class="site-nav">
+          {{- range . }}
+          {{- $active := eq $.RelPermalink (.url | relURL) }}
+          <li><a href="{{ .url | relURL }}"{{ if $active }} aria-current="page"{{ end }}>{{ .name }}</a></li>
+          {{- end }}
+        </ul>
+      </nav>
+      {{- end }}
+      <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Toggle color theme">◐ Auto</button>
+    </div>
+  </div>
+</header>
