@@ -4,9 +4,31 @@ Created: Saturday, November 28, 2026, 2:18 PM PST
 
 A standards-first Hugo theme built from scratch for long-form technical essays, wide quantitative tables, syntax-highlighted code blocks, KaTeX math, Mermaid diagrams, US Letter printouts, and AI-agent ingestion.
 
-- **Live Demo:** https://wjkoh.github.io/hugo-theme-monograph/
+- **Live Demo:** https://wjkoh.com/hugo-theme-monograph/
 - **Design Document:** [DESIGN.md](DESIGN.md)
 - **License:** [MIT](LICENSE)
+
+## Screenshots
+
+### Editorial Homepage (Desktop Light)
+
+![Monograph desktop homepage in light mode](docs/screenshots/desktop-home-light.png)
+
+### Breakout Quantitative & Prose Tables (Desktop Light)
+
+![Breakout numeric and prose comparison tables with KaTeX math](docs/screenshots/desktop-tables-math-light.png)
+
+### GitHub Dark Syntax Highlighting & Mermaid Diagrams (Desktop Dark)
+
+| Syntax Highlighting & Copy Frame | Dark-Aware Mermaid Architecture & Sequence Diagrams |
+|---|---|
+| ![Go syntax highlighting in dark mode](docs/screenshots/desktop-code-dark.png) | ![Mermaid flowchart and sequence diagram in dark mode](docs/screenshots/desktop-mermaid-dark.png) |
+
+### Mobile (`390px`) & US Letter Print PDF (Printed from Dark Mode)
+
+| Mobile Light (Homepage) | Mobile Dark (GitHub Alerts) | US Letter Print PDF |
+|---|---|---|
+| ![Mobile homepage in light mode](docs/screenshots/mobile-light.png) | ![Mobile GitHub-style alert callouts in dark mode](docs/screenshots/mobile-callouts-dark.png) | ![US Letter printed page forced to crisp light paper](docs/screenshots/print-us-letter.png) |
 
 ## Key Features
 
