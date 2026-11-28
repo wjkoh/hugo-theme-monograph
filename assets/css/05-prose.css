@@ -1,6 +1,18 @@
 @layer prose {
+  :where(.prose p) {
+    margin-block: 0;
+  }
+
+  .prose > :first-child {
+    margin-top: 0;
+  }
+
   .prose > * + * {
     margin-top: 1.35rem;
+  }
+
+  .prose :is(h2, h3, h4) + * {
+    margin-top: 0;
   }
 
   .prose h2 {
@@ -44,10 +56,6 @@
   .heading-anchor:focus-visible {
     opacity: 1;
     color: var(--accent);
-  }
-
-  .prose p {
-    margin-block: 0;
   }
 
   .prose a:not(.heading-anchor):not(.footnote-ref):not(.footnote-backref):hover {

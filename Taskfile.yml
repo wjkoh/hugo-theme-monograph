@@ -23,10 +23,54 @@ tasks:
       - node scripts/test_chrome_e2e.mjs
 
   test:visual:
-    desc: Run Tier 2 Chrome E2E tests and save desktop/mobile/dark/print visual QA artifacts
+    desc: Run Tier 2 Chrome E2E tests and save desktop/mobile/dark/print PDF visual QA artifacts
     deps: [build]
     cmds:
       - node scripts/test_chrome_e2e.mjs --screenshots qa-screenshots
+
+  test:print:
+    desc: Generate US Letter print PDFs for every page and rasterize pages to PNG for visual review
+    deps: [build]
+    cmds:
+      - node scripts/test_chrome_e2e.mjs --screenshots qa-screenshots
+      - |
+        if [ "$(uname)" = "Darwin" ]; then
+          env -u DEVELOPER_DIR -u SDKROOT /usr/bin/swift -e '
+            import Foundation
+            import PDFKit
+            import AppKit
+            let dir = "qa-screenshots/print"
+            let fm = FileManager.default
+            for file in (try? fm.contentsOfDirectory(atPath: dir))?.sorted() ?? [] where file.hasSuffix(".pdf") {
+              let stem = String(file.dropLast(4))
+              guard let doc = PDFDocument(url: URL(fileURLWithPath: "\(dir)/\(file)")) else { continue }
+              print("\(file): \(doc.pageCount) page(s)")
+              for i in 0..<doc.pageCount {
+                guard let page = doc.page(at: i) else { continue }
+                let b = page.bounds(for: .mediaBox)
+                let s: CGFloat = 1.4
+                let sz = NSSize(width: b.width * s, height: b.height * s)
+                let img = NSImage(size: sz)
+                img.lockFocus()
+                NSColor.white.setFill()
+                NSRect(origin: .zero, size: sz).fill()
+                if let ctx = NSGraphicsContext.current?.cgContext {
+                  ctx.scaleBy(x: s, y: s)
+                  page.draw(with: .mediaBox, to: ctx)
+                }
+                img.unlockFocus()
+                if let t = img.tiffRepresentation, let r = NSBitmapImageRep(data: t), let png = r.representation(using: .png, properties: [:]) {
+                  try? png.write(to: URL(fileURLWithPath: "\(dir)/\(stem)-p\(i+1).png"))
+                }
+              }
+            }
+          '
+        elif command -v pdftoppm >/dev/null 2>&1; then
+          for pdf in qa-screenshots/print/*.pdf; do
+            stem="${pdf%.pdf}"
+            pdftoppm -png -r 110 "$pdf" "${stem}-p"
+          done
+        fi
 
   test:
     desc: Run full test suite (Tier 1 static + Tier 2 Chrome E2E)

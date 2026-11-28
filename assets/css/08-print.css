@@ -62,6 +62,7 @@
     .toc-box,
     .heading-anchor,
     .code-copy-btn,
+    .footnote-backref,
     .tag-list,
     .post-nav,
     .pagination,
@@ -95,13 +96,22 @@
       font-size: 8.5pt;
     }
 
-    /* Headings and widow/orphan protection */
+    /* Headings, definition terms, and widow/orphan protection */
     h1,
     h2,
     h3,
-    h4 {
+    h4,
+    dt {
       break-after: avoid;
       page-break-after: avoid;
+    }
+
+    .prose > * + * {
+      margin-top: 8.5pt;
+    }
+
+    .prose :is(h2, h3, h4) + * {
+      margin-top: 0;
     }
 
     .prose h2 {
@@ -133,6 +143,11 @@
       color: #111111;
       text-decoration: underline;
       text-decoration-color: #666666;
+    }
+
+    .post-card-title a,
+    .term-card {
+      text-decoration: none;
     }
 
     /* Code blocks: wrap cleanly so zero characters clip off paper */
@@ -188,16 +203,33 @@
       border-color: #d4d4d4;
     }
 
-    /* Callouts, blockquotes, figures, diagrams, citation */
+    /* Callouts, blockquotes, figures, diagrams, cards, citation */
     .callout,
     .prose blockquote,
     .prose figure,
     .mermaid-frame,
     .media-frame,
+    .post-card,
     .citation-box,
     .prose details {
       break-inside: avoid;
       page-break-inside: avoid;
+    }
+
+    /* Replace unplayable HTML5 audio controls with a crisp editorial print note */
+    .media-frame audio {
+      display: none;
+    }
+
+    .media-frame:has(> audio)::before {
+      content: "AUDIO CLIP — AVAILABLE IN THE ONLINE EDITION";
+      display: block;
+      font-family: var(--font-sans);
+      font-size: 7.5pt;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: #5a5a55;
+      margin-bottom: 3pt;
     }
 
     .callout {
@@ -259,6 +291,10 @@
       margin-top: 14pt;
       padding: 8pt 10pt;
       font-size: 8.5pt;
+    }
+
+    .citation-apa {
+      margin-bottom: 0;
     }
   }
 }

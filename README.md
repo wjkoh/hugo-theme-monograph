@@ -33,7 +33,7 @@ A standards-first Hugo theme built from scratch for long-form technical essays, 
 ## Key Features
 
 - **Pure Standard Modern CSS (`@layer`):** Zero Tailwind, zero Sass, zero external CSS frameworks, and zero `!important` cascade battles. Modular layers (`reset`, `tokens`, `base`, `layout`, `prose`, `components`, `syntax`, `print`) bundled via Hugo Pipes.
-- **Symmetric 5-Track CSS Grid Breakout:** Narrative prose stays at an ergonomic `680px` (`~66ch`) measure while wide tables, code frames, long KaTeX display equations, Mermaid diagrams, and `#wide` figures automatically expand to `920px` on desktop and collapse cleanly with zero horizontal document overflow on mobile.
+- **Symmetric 5-Track CSS Grid Breakout:** Narrative prose stays at an ergonomic `720px` reading measure (`20px` desktop / `18px` mobile) while wide tables, code frames, long KaTeX display equations, Mermaid diagrams, and `#wide` figures automatically expand to `960px` on desktop and collapse cleanly with zero horizontal document overflow on mobile.
 - **Readable Numeric and Prose Tables:** Right-aligned numeric columns (`---:`) render in monospace `tabular-nums` without mid-number wrapping, while prose comparison columns wrap naturally with top-aligned labels. Supports green row highlights via `<span class="row-highlight"></span>`.
 - **GitHub Light & Dark Syntax Highlighting:** Uses Hugo Chroma (`noClasses = false`) with CSS `light-dark()` colors across all token classes, paired with a language header bar and one-click copy button.
 - **Native GitHub Alerts:** Supports `> [!NOTE]`, `> [!TIP]`, `> [!IMPORTANT]`, `> [!WARNING]`, and `> [!CAUTION]` via Hugo's built-in `render-blockquote.html` hook.
@@ -113,7 +113,7 @@ See [`exampleSite/hugo.toml`](exampleSite/hugo.toml) for the complete reference 
 Monograph's `render-image.html` supports URL fragments directly in standard Markdown image links:
 
 - `![Caption](figure.svg#border)` — adds a crisp hairline frame and soft shadow inside the prose column.
-- `![Caption](chart.svg#wide)` — expands the figure into the `920px` desktop breakout column.
+- `![Caption](chart.svg#wide)` — expands the figure into the `960px` desktop breakout column.
 - `![Caption](chart.svg#wide-border)` — combines breakout width and border framing.
 
 ## Testing & Visual QA
@@ -134,4 +134,8 @@ task test:e2e
 
 # Tier 2 + save desktop, mobile, dark, and print QA artifacts into qa-screenshots/
 task test:visual
+
+# Generate US Letter print PDFs for every page and template (including dark-mode print)
+# and rasterize every PDF page to PNG under qa-screenshots/print/ for visual review
+task test:print
 ```

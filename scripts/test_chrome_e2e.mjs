@@ -366,11 +366,14 @@ async function main() {
       const metaCs = getComputedStyle(document.querySelector(".article-meta"));
       const calloutCs = getComputedStyle(document.querySelector(".callout p"));
       const footnoteCs = getComputedStyle(document.querySelector(".footnotes"));
+      const ps = document.querySelectorAll(".prose > p");
+      const paraGap = ps.length >= 2 ? Math.round(ps[1].getBoundingClientRect().top - ps[0].getBoundingClientRect().bottom) : 0;
       const bodyPx = parseFloat(bodyCs.fontSize);
       const lineRatio = parseFloat(bodyCs.lineHeight) / bodyPx;
       return {
         bodyPx,
         lineRatio,
+        paraGap,
         metaPx: parseFloat(metaCs.fontSize),
         calloutPx: parseFloat(calloutCs.fontSize),
         footnotePx: parseFloat(footnoteCs.fontSize),
@@ -378,6 +381,7 @@ async function main() {
     })()`);
     assert(desktopType.bodyPx >= 19, `Desktop body text too small for low-x-height serif: ${desktopType.bodyPx}px`);
     assert(desktopType.lineRatio >= 1.5 && desktopType.lineRatio <= 1.8, `Desktop line-height ratio out of range: ${desktopType.lineRatio}`);
+    assert(desktopType.paraGap >= 14, `Consecutive prose paragraphs lack vertical spacing (${desktopType.paraGap}px)`);
     assert(desktopType.metaPx >= 13.5, `Secondary metadata below 14px floor: ${desktopType.metaPx}px`);
     assert(desktopType.calloutPx >= 17, `Callout body too small: ${desktopType.calloutPx}px`);
     assert(desktopType.footnotePx >= 15.5, `Footnotes too small: ${desktopType.footnotePx}px`);
@@ -393,45 +397,129 @@ async function main() {
     assert(mobileType.metaPx >= 13.5, `Mobile metadata below 14px floor: ${mobileType.metaPx}px`);
     console.log(`✓ Readability floors verified (desktop ${desktopType.bodyPx}px / ${desktopType.lineRatio.toFixed(2)}lh, mobile ${mobileType.bodyPx}px, meta ${desktopType.metaPx}px, task display=${mobileType.taskDisplay}).`);
 
-    // 5. Print stylesheet E2E (forced from dark mode!) + PDF output verification
-    await visit("/posts/tables-and-quantitative-math/?theme=dark", 1440, 900, false, 1400);
-    await cdp.send("Emulation.setEmulatedMedia", { media: "print" });
-    await sleep(200);
-    const printCheck = await evalJS(`(() => ({
-      bg: getComputedStyle(document.body).backgroundColor,
-      headerDisplay: getComputedStyle(document.querySelector(".site-header")).display,
-      tocDisplay: getComputedStyle(document.querySelector(".toc-box")).display,
-    }))()`);
-    assert(rgbLuminance(printCheck.bg) > 0.95, `Print from dark mode failed to force white paper bg: ${printCheck.bg}`);
-    assert(printCheck.headerDisplay === "none", `Print failed to hide header: ${printCheck.headerDisplay}`);
-    assert(printCheck.tocDisplay === "none", `Print failed to hide TOC: ${printCheck.tocDisplay}`);
+    // 5. Full-site Print Stylesheet & PDF E2E across EVERY demo page, template & dark-mode print path
+    const printRoutes = [
+      { slug: "home", path: "/?theme=light", waitMs: 900 },
+      { slug: "posts", path: "/posts/?theme=light", waitMs: 900 },
+      { slug: "tags", path: "/tags/?theme=light", waitMs: 900 },
+      { slug: "about", path: "/about/?theme=light", waitMs: 900 },
+      { slug: "editorial-typography-and-callouts", path: "/posts/editorial-typography-and-callouts/?theme=light", waitMs: 1000, checkDetails: true, checkTypographyPrint: true },
+      { slug: "tables-and-quantitative-math-from-dark", path: "/posts/tables-and-quantitative-math/?theme=dark", waitMs: 1400 },
+      { slug: "systems-code-and-diagrams", path: "/posts/systems-code-and-diagrams/?theme=light", waitMs: 2200 },
+      { slug: "systems-code-and-diagrams-from-dark", path: "/posts/systems-code-and-diagrams/?theme=dark", waitMs: 2200 },
+      { slug: "figures-visuals-and-media", path: "/posts/figures-visuals-and-media/?theme=light", waitMs: 1200, checkMediaPrint: true },
+      { slug: "ai-native-and-print-ready-publishing", path: "/posts/ai-native-and-print-ready-publishing/?theme=light", waitMs: 900 },
+    ];
 
-    const pdf = await cdp.send("Page.printToPDF", { printBackground: true, preferCSSPageSize: true });
-    const pdfBuf = Buffer.from(pdf.data, "base64");
-    assert(pdfBuf.length > 20000 && pdfBuf.subarray(0, 5).toString() === "%PDF-", "Generated print PDF is invalid or too small");
-    if (SCREENSHOT_DIR) {
-      fs.writeFileSync(path.join(SCREENSHOT_DIR, "print-tables-from-dark.pdf"), pdfBuf);
+    const printDir = SCREENSHOT_DIR ? path.join(SCREENSHOT_DIR, "print") : null;
+    if (printDir) fs.mkdirSync(printDir, { recursive: true });
+
+    let totalPdfKb = 0;
+    for (const pr of printRoutes) {
+      await visit(pr.path, 1440, 900, false, pr.waitMs);
+
+      let detailsClosed = null;
+      if (pr.checkDetails) {
+        detailsClosed = await evalJS(`(() => {
+          const d = document.querySelector(".prose details:not(.toc-box)");
+          return { open: d.hasAttribute("open"), h: Math.round(d.getBoundingClientRect().height) };
+        })()`);
+        assert(!detailsClosed.open, `Expected <details> to start closed on screen`);
+      }
+
+      // Eagerly load any lazy images before printing
+      await evalJS(`(async () => {
+        for (const img of document.querySelectorAll("img")) {
+          if (!img.complete) {
+            img.loading = "eager";
+            await new Promise(res => { img.onload = res; img.onerror = res; setTimeout(res, 1500); });
+          }
+        }
+      })()`);
+
+      await cdp.send("Emulation.setEmulatedMedia", { media: "print" });
+      await evalJS(`window.dispatchEvent(new Event("beforeprint"))`);
+      await sleep(180);
+
+      const printCheck = await evalJS(`(() => {
+        const hdr = document.querySelector(".site-header");
+        const ftr = document.querySelector(".site-footer");
+        const toc = document.querySelector(".toc-box");
+        const pre = document.querySelector(".code-frame pre");
+        return {
+          bg: getComputedStyle(document.body).backgroundColor,
+          headerDisplay: hdr ? getComputedStyle(hdr).display : "none",
+          footerDisplay: ftr ? getComputedStyle(ftr).display : "none",
+          tocDisplay: toc ? getComputedStyle(toc).display : "none",
+          preWhiteSpace: pre ? getComputedStyle(pre).whiteSpace : "pre-wrap",
+          scrollW: document.documentElement.scrollWidth,
+          innerW: window.innerWidth,
+        };
+      })()`);
+      assert(rgbLuminance(printCheck.bg) > 0.95, `Print (${pr.slug}) failed to force white paper bg: ${printCheck.bg}`);
+      assert(printCheck.headerDisplay === "none", `Print (${pr.slug}) failed to hide header`);
+      assert(printCheck.footerDisplay === "none", `Print (${pr.slug}) failed to hide footer`);
+      assert(printCheck.tocDisplay === "none", `Print (${pr.slug}) failed to hide TOC`);
+      assert(printCheck.preWhiteSpace === "pre-wrap", `Print (${pr.slug}) code pre must wrap (got ${printCheck.preWhiteSpace})`);
+      assert(printCheck.scrollW <= printCheck.innerW, `Print (${pr.slug}) horizontal overflow: ${printCheck.scrollW} > ${printCheck.innerW}`);
+
+      if (pr.checkDetails) {
+        const detailsPrint = await evalJS(`(() => {
+          const d = document.querySelector(".prose details:not(.toc-box)");
+          return { open: d.hasAttribute("open"), h: Math.round(d.getBoundingClientRect().height) };
+        })()`);
+        assert(
+          detailsPrint.open && detailsPrint.h > detailsClosed.h + 15,
+          `Folded <details> failed to expand for print: closed=${JSON.stringify(detailsClosed)} print=${JSON.stringify(detailsPrint)}`
+        );
+      }
+
+      if (pr.checkTypographyPrint) {
+        const typoPrint = await evalJS(`(() => {
+          const ps = document.querySelectorAll(".prose > p");
+          const dt = document.querySelector(".prose dt");
+          const backref = document.querySelector(".footnote-backref");
+          return {
+            paraGap: ps.length >= 2 ? Math.round(ps[1].getBoundingClientRect().top - ps[0].getBoundingClientRect().bottom) : 0,
+            dtBreakAfter: dt ? getComputedStyle(dt).breakAfter : "",
+            backrefDisplay: backref ? getComputedStyle(backref).display : "none",
+          };
+        })()`);
+        assert(typoPrint.paraGap >= 6, `Print paragraphs collapsed (${typoPrint.paraGap}px)`);
+        assert(typoPrint.dtBreakAfter === "avoid", `Print <dt> must avoid page break after, got ${typoPrint.dtBreakAfter}`);
+        assert(typoPrint.backrefDisplay === "none", `Print .footnote-backref should be hidden, got ${typoPrint.backrefDisplay}`);
+      }
+
+      if (pr.checkMediaPrint) {
+        const mediaPrint = await evalJS(`(() => {
+          const audio = document.querySelector(".media-frame audio");
+          const video = document.querySelector(".media-frame video");
+          const vidCap = video ? video.closest(".media-frame").querySelector("figcaption") : null;
+          return {
+            audioDisplay: audio ? getComputedStyle(audio).display : "none",
+            capAlignDiff: video && vidCap ? Math.abs(Math.round(vidCap.getBoundingClientRect().left - video.getBoundingClientRect().left)) : 0,
+          };
+        })()`);
+        assert(mediaPrint.audioDisplay === "none", `Print <audio> control should be hidden in favor of print note, got ${mediaPrint.audioDisplay}`);
+        assert(mediaPrint.capAlignDiff <= 2, `Media caption not flush-left with video frame: diff=${mediaPrint.capAlignDiff}px`);
+      }
+
+      const pdf = await cdp.send("Page.printToPDF", { printBackground: true, preferCSSPageSize: true });
+      const pdfBuf = Buffer.from(pdf.data, "base64");
+      assert(pdfBuf.length > 15000 && pdfBuf.subarray(0, 5).toString() === "%PDF-", `Invalid PDF for ${pr.slug} (${pdfBuf.length} bytes)`);
+      totalPdfKb += Math.round(pdfBuf.length / 1024);
+
+      if (printDir) {
+        fs.writeFileSync(path.join(printDir, `${pr.slug}.pdf`), pdfBuf);
+      }
+
+      await evalJS(`window.dispatchEvent(new Event("afterprint"))`);
+      if (pr.checkDetails) {
+        const restored = await evalJS(`document.querySelector(".prose details:not(.toc-box)").hasAttribute("open")`);
+        assert(!restored, `Expected <details> to restore to closed after afterprint`);
+      }
     }
-
-    // Verify folded <details> disclosures expand visibly when printing and restore afterward
-    await visit("/posts/editorial-typography-and-callouts/?theme=light", 1440, 900, false, 900);
-    const detailsClosed = await evalJS(`(() => {
-      const d = document.querySelector(".prose details:not(.toc-box)");
-      return { open: d.hasAttribute("open"), h: Math.round(d.getBoundingClientRect().height) };
-    })()`);
-    assert(!detailsClosed.open, `Expected <details> to start closed on screen`);
-    await cdp.send("Emulation.setEmulatedMedia", { media: "print" });
-    await evalJS(`window.dispatchEvent(new Event("beforeprint"))`);
-    await sleep(150);
-    const detailsPrint = await evalJS(`(() => {
-      const d = document.querySelector(".prose details:not(.toc-box)");
-      return { open: d.hasAttribute("open"), h: Math.round(d.getBoundingClientRect().height) };
-    })()`);
-    assert(detailsPrint.open && detailsPrint.h > detailsClosed.h + 15, `Folded <details> failed to expand for print: closed=${JSON.stringify(detailsClosed)} print=${JSON.stringify(detailsPrint)}`);
-    await evalJS(`window.dispatchEvent(new Event("afterprint"))`);
-    const detailsRestored = await evalJS(`document.querySelector(".prose details:not(.toc-box)").hasAttribute("open")`);
-    assert(!detailsRestored, `Expected <details> to restore to closed after afterprint`);
-    console.log(`✓ Print stylesheet & PDF E2E verified from dark mode (${Math.round(pdfBuf.length / 1024)} KB PDF, <details> expanded ${detailsClosed.h}px → ${detailsPrint.h}px).`);
+    console.log(`✓ Full-site Print & PDF E2E verified across all ${printRoutes.length} pages (${totalPdfKb} KB total, including dark-mode print & <details> auto-expansion).`);
 
     // 6. Real mouse hover E2E tests (inline link, heading anchor reveal, nav, buttons, contrast)
     await visit("/posts/editorial-typography-and-callouts/?theme=light", 1440, 900, false, 1000);
