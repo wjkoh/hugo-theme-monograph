@@ -116,6 +116,16 @@ Monograph's `render-image.html` supports URL fragments directly in standard Mark
 - `![Caption](chart.svg#wide)` — expands the figure into the `960px` desktop breakout column.
 - `![Caption](chart.svg#wide-border)` — combines breakout width and border framing.
 
+## Audio & Synchronized WebVTT Subtitles
+
+Use the built-in `audio` shortcode for plain audio playback or spoken-word audio paired with a `.vtt` WebVTT subtitle file (including live subtitle display, `CC` toggle, clickable seekable transcript, and automatic transcript expansion on printed US Letter paper):
+
+```markdown
+{{< audio src="clip.wav" title="Plain Audio" caption="Short audio sample." >}}
+
+{{< audio src="narration.mp3" captions="narration.vtt" lang="en" label="English" title="Spoken Excerpt" caption="Audio paired with synchronized WebVTT subtitles." >}}
+```
+
 ## Testing & Visual QA
 
 Monograph ships with a zero-dependency two-tier test suite that runs locally and on every push/PR in GitHub Actions:

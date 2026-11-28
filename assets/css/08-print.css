@@ -217,7 +217,9 @@
     }
 
     /* Replace unplayable HTML5 audio controls with a crisp editorial print note */
-    .media-frame audio {
+    .media-frame audio,
+    .audio-cc-toggle,
+    .audio-subtitle-stage {
       display: none;
     }
 
@@ -230,6 +232,36 @@
       letter-spacing: 0.06em;
       color: #5a5a55;
       margin-bottom: 3pt;
+    }
+
+    .audio-header {
+      margin-bottom: 4pt;
+    }
+
+    .audio-title {
+      font-size: 9pt;
+      color: #111111;
+    }
+
+    .prose .media-frame details.audio-transcript {
+      margin-top: 5pt;
+      padding: 6pt 8pt;
+      background: #ffffff;
+      border: 0.5pt solid #d4d4d4;
+    }
+
+    .audio-cue-btn {
+      padding: 2pt 0;
+      border: 0;
+      background: transparent;
+      color: #222222;
+      font-size: 8.2pt;
+      line-height: 1.4;
+    }
+
+    .audio-cue-time {
+      font-size: 7.8pt;
+      color: #5a5a55;
     }
 
     .callout {

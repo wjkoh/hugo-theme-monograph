@@ -1,0 +1,126 @@
+{{- $srcRaw := .Get "src" -}}
+{{- $capRaw := .Get "captions" -}}
+{{- $title := .Get "title" | default "" -}}
+{{- $caption := .Get "caption" | default "" -}}
+{{- $lang := .Get "lang" | default "en" -}}
+{{- $label := .Get "label" | default "English" -}}
+
+{{- $audioSrc := $srcRaw -}}
+{{- if and $srcRaw (not (hasPrefix $srcRaw "http")) -}}
+  {{- with .Page.Resources.GetMatch $srcRaw -}}
+    {{- $audioSrc = .RelPermalink -}}
+  {{- else -}}
+    {{- if hasPrefix $srcRaw "/" -}}
+      {{- $audioSrc = (strings.TrimPrefix "/" $srcRaw) | relURL -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $capSrc := "" -}}
+{{- $capRes := false -}}
+{{- if $capRaw -}}
+  {{- $capSrc = $capRaw -}}
+  {{- if not (hasPrefix $capRaw "http") -}}
+    {{- with .Page.Resources.GetMatch $capRaw -}}
+      {{- $capRes = . -}}
+      {{- $capSrc = .RelPermalink -}}
+    {{- else -}}
+      {{- if hasPrefix $capRaw "/" -}}
+        {{- $capSrc = (strings.TrimPrefix "/" $capRaw) | relURL -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- /* Parse local WebVTT cues at build time for zero-JS transcript, accessibility, and print */ -}}
+{{- $cues := slice -}}
+{{- if $capRes -}}
+  {{- $vtt := replace ($capRes.Content) "\r\n" "\n" -}}
+  {{- range split $vtt "\n\n" -}}
+    {{- $block := strings.TrimSpace . -}}
+    {{- if in $block "-->" -}}
+      {{- $lines := split $block "\n" -}}
+      {{- $timeLine := "" -}}
+      {{- $textLines := slice -}}
+      {{- $seenTime := false -}}
+      {{- range $lines -}}
+        {{- $ln := strings.TrimSpace . -}}
+        {{- if in $ln "-->" -}}
+          {{- $timeLine = $ln -}}
+          {{- $seenTime = true -}}
+        {{- else if and $seenTime $ln -}}
+          {{- $textLines = $textLines | append $ln -}}
+        {{- end -}}
+      {{- end -}}
+      {{- if and $timeLine (gt (len $textLines) 0) -}}
+        {{- $parts := split $timeLine "-->" -}}
+        {{- $startStr := strings.TrimSpace (index $parts 0) -}}
+        {{- $endStr := strings.TrimSpace (index (split (strings.TrimSpace (index $parts 1)) " ") 0) -}}
+        {{- /* Convert HH:MM:SS.mmm or MM:SS.mmm to float seconds */ -}}
+        {{- $startParts := split $startStr ":" -}}
+        {{- $endParts := split $endStr ":" -}}
+        {{- $startSec := 0.0 -}}
+        {{- if eq (len $startParts) 3 -}}
+          {{- $startSec = add (add (mul (float (index $startParts 0)) 3600.0) (mul (float (index $startParts 1)) 60.0)) (float (index $startParts 2)) -}}
+        {{- else if eq (len $startParts) 2 -}}
+          {{- $startSec = add (mul (float (index $startParts 0)) 60.0) (float (index $startParts 1)) -}}
+        {{- end -}}
+        {{- $endSec := 0.0 -}}
+        {{- if eq (len $endParts) 3 -}}
+          {{- $endSec = add (add (mul (float (index $endParts 0)) 3600.0) (mul (float (index $endParts 1)) 60.0)) (float (index $endParts 2)) -}}
+        {{- else if eq (len $endParts) 2 -}}
+          {{- $endSec = add (mul (float (index $endParts 0)) 60.0) (float (index $endParts 1)) -}}
+        {{- end -}}
+        {{- $mins := div (int (math.Floor $startSec)) 60 -}}
+        {{- $secs := mod (int (math.Floor $startSec)) 60 -}}
+        {{- $displayTime := printf "%02d:%02d" $mins $secs -}}
+        {{- $cues = $cues | append (dict "start" (printf "%.3f" $startSec) "end" (printf "%.3f" $endSec) "time" $displayTime "text" (delimit $textLines " ")) -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+<figure class="media-frame{{ if $capSrc }} has-subtitles{{ end }}"{{ if $capSrc }} data-audio-subtitles="true"{{ end }}>
+  {{- if or $title $capSrc }}
+    <div class="audio-header">
+      {{- if $title }}
+        <span class="audio-title">{{ $title }}</span>
+      {{- else }}
+        <span class="audio-title">Audio</span>
+      {{- end }}
+      {{- if $capSrc }}
+        <button type="button" class="audio-cc-toggle" aria-pressed="true" aria-label="Toggle live subtitles">CC On</button>
+      {{- end }}
+    </div>
+  {{- end }}
+  <audio controls preload="metadata" src="{{ $audioSrc }}">
+    {{- if $capSrc }}
+      <track kind="subtitles" srclang="{{ $lang }}" label="{{ $label }}" src="{{ $capSrc }}" default>
+    {{- end }}
+    Your browser does not support HTML5 audio.
+  </audio>
+  {{- if $capSrc }}
+    <div class="audio-subtitle-stage" role="status" aria-live="polite" aria-atomic="true">
+      <span class="audio-subtitle-time">{{ if gt (len $cues) 0 }}{{ (index $cues 0).time }}{{ else }}00:00{{ end }}</span>
+      <span class="audio-subtitle-text">{{ if gt (len $cues) 0 }}{{ (index $cues 0).text }}{{ else }}Press play to follow synchronized subtitles.{{ end }}</span>
+    </div>
+    {{- if gt (len $cues) 0 }}
+      <details class="audio-transcript">
+        <summary>Transcript ({{ len $cues }} cues)</summary>
+        <ol class="audio-transcript-list">
+          {{- range $cues }}
+            <li>
+              <button type="button" class="audio-cue-btn" data-start="{{ .start }}" data-end="{{ .end }}">
+                <span class="audio-cue-time">{{ .time }}</span>
+                <span class="audio-cue-text">{{ .text }}</span>
+              </button>
+            </li>
+          {{- end }}
+        </ol>
+      </details>
+    {{- end }}
+  {{- end }}
+  {{- if $caption }}
+    <figcaption>{{ $caption }}</figcaption>
+  {{- end }}
+</figure>

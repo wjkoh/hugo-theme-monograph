@@ -34,6 +34,10 @@ const MIME_TYPES = {
   ".jpg": "image/jpeg",
   ".webp": "image/webp",
   ".wav": "audio/wav",
+  ".mp3": "audio/mpeg",
+  ".m4a": "audio/mp4",
+  ".ogg": "audio/ogg",
+  ".vtt": "text/vtt; charset=utf-8",
   ".mp4": "video/mp4",
   ".woff2": "font/woff2",
   ".md": "text/markdown; charset=utf-8",
@@ -79,8 +83,28 @@ function startStaticServer(rootDir, basePath) {
         return;
       }
       const ext = path.extname(filePath).toLowerCase();
-      res.writeHead(200, { "Content-Type": MIME_TYPES[ext] || "application/octet-stream" });
-      fs.createReadStream(filePath).pipe(res);
+      const contentType = MIME_TYPES[ext] || "application/octet-stream";
+      const stat = fs.statSync(filePath);
+      const range = req.headers.range;
+      if (range && range.startsWith("bytes=")) {
+        const [startStr, endStr] = range.slice(6).split("-");
+        const start = parseInt(startStr, 10) || 0;
+        const end = endStr ? Math.min(parseInt(endStr, 10), stat.size - 1) : stat.size - 1;
+        res.writeHead(206, {
+          "Content-Type": contentType,
+          "Accept-Ranges": "bytes",
+          "Content-Range": `bytes ${start}-${end}/${stat.size}`,
+          "Content-Length": end - start + 1,
+        });
+        fs.createReadStream(filePath, { start, end }).pipe(res);
+      } else {
+        res.writeHead(200, {
+          "Content-Type": contentType,
+          "Accept-Ranges": "bytes",
+          "Content-Length": stat.size,
+        });
+        fs.createReadStream(filePath).pipe(res);
+      }
     });
     server.listen(0, "127.0.0.1", () => {
       const { port } = server.address();
@@ -493,14 +517,21 @@ async function main() {
       if (pr.checkMediaPrint) {
         const mediaPrint = await evalJS(`(() => {
           const audio = document.querySelector(".media-frame audio");
+          const stage = document.querySelector(".audio-subtitle-stage");
+          const transcript = document.querySelector("details.audio-transcript");
           const video = document.querySelector(".media-frame video");
           const vidCap = video ? video.closest(".media-frame").querySelector("figcaption") : null;
           return {
             audioDisplay: audio ? getComputedStyle(audio).display : "none",
+            stageDisplay: stage ? getComputedStyle(stage).display : "none",
+            transcriptOpen: transcript ? transcript.hasAttribute("open") : false,
+            transcriptH: transcript ? Math.round(transcript.getBoundingClientRect().height) : 0,
             capAlignDiff: video && vidCap ? Math.abs(Math.round(vidCap.getBoundingClientRect().left - video.getBoundingClientRect().left)) : 0,
           };
         })()`);
         assert(mediaPrint.audioDisplay === "none", `Print <audio> control should be hidden in favor of print note, got ${mediaPrint.audioDisplay}`);
+        assert(mediaPrint.stageDisplay === "none", `Print live subtitle stage should be hidden in favor of expanded transcript, got ${mediaPrint.stageDisplay}`);
+        assert(mediaPrint.transcriptOpen && mediaPrint.transcriptH > 80, `Print audio transcript failed to expand: ${JSON.stringify(mediaPrint)}`);
         assert(mediaPrint.capAlignDiff <= 2, `Media caption not flush-left with video frame: diff=${mediaPrint.capAlignDiff}px`);
       }
 
@@ -578,6 +609,52 @@ async function main() {
     const btnHover = await evalJS(`(() => { const cs = getComputedStyle(document.getElementById("theme-toggle")); return { c: cs.color, b: cs.borderColor }; })()`);
     assert(btnBefore.c !== btnHover.c || btnBefore.b !== btnHover.b, `Theme toggle had no hover change: ${JSON.stringify(btnBefore)} -> ${JSON.stringify(btnHover)}`);
     console.log(`✓ Real mouse-hover E2E verified (link hover contrast ${linkHoverContrast.toFixed(1)}:1, heading anchor 0→${anchorHover}, button hover state).`);
+
+    // 7. Interactive HTML5 audio + synchronized WebVTT subtitles & clickable transcript E2E
+    await visit("/posts/figures-visuals-and-media/?theme=light", 1440, 900, false, 1200);
+    const audioE2E = await evalJS(`(async () => {
+      const audios = Array.from(document.querySelectorAll(".media-frame audio"));
+      for (const a of audios) {
+        if (a.readyState < 1) {
+          a.preload = "auto";
+          a.load();
+          await new Promise(res => { a.onloadedmetadata = res; a.onerror = res; setTimeout(res, 2500); });
+        }
+      }
+      const meta = audios.map(a => ({ src: a.currentSrc, duration: Number.isFinite(a.duration) ? +a.duration.toFixed(2) : 0, error: a.error ? a.error.code : null }));
+
+      const frame = document.querySelector('.media-frame[data-audio-subtitles="true"]');
+      const subAudio = frame.querySelector("audio");
+      const details = frame.querySelector("details.audio-transcript");
+      details.setAttribute("open", "");
+      const cues = Array.from(frame.querySelectorAll(".audio-cue-btn"));
+      // Click cue #3 (index 2) to verify click-to-seek + live subtitle sync + active highlight
+      cues[2].click();
+      await new Promise(res => setTimeout(res, 250));
+      subAudio.pause();
+      const stageText = frame.querySelector(".audio-subtitle-text").textContent.trim();
+      const stageTime = frame.querySelector(".audio-subtitle-time").textContent.trim();
+      const cue3Active = cues[2].classList.contains("is-active");
+      const seekTime = +subAudio.currentTime.toFixed(2);
+
+      // Verify CC toggle hides and restores live subtitle stage
+      const ccBtn = frame.querySelector(".audio-cc-toggle");
+      const stage = frame.querySelector(".audio-subtitle-stage");
+      ccBtn.click();
+      const hiddenAfterOff = stage.hidden && ccBtn.getAttribute("aria-pressed") === "false";
+      ccBtn.click();
+      const visibleAfterOn = !stage.hidden && ccBtn.getAttribute("aria-pressed") === "true";
+
+      frame.scrollIntoView({ block: "center" });
+      return { meta, cueCount: cues.length, stageText, stageTime, cue3Active, seekTime, hiddenAfterOff, visibleAfterOn };
+    })()`);
+    assert(audioE2E.meta.length >= 2 && audioE2E.meta.every((m) => m.duration > 1 && m.error === null), `Audio metadata failed to load: ${JSON.stringify(audioE2E.meta)}`);
+    assert(audioE2E.cueCount === 4, `Expected 4 WebVTT transcript cues, got ${audioE2E.cueCount}`);
+    assert(audioE2E.cue3Active && audioE2E.stageText.includes("Synchronized WebVTT subtitles"), `Subtitle cue #3 failed to sync on click: ${JSON.stringify(audioE2E)}`);
+    assert(audioE2E.seekTime >= 8.5, `Audio failed to seek to cue #3 timestamp: ${audioE2E.seekTime}s`);
+    assert(audioE2E.hiddenAfterOff && audioE2E.visibleAfterOn, `CC toggle failed: ${JSON.stringify(audioE2E)}`);
+    await maybeSnap("audio-subtitles-desktop-light.png");
+    console.log(`✓ Audio playback (${audioE2E.meta.map((m) => `${m.duration}s`).join(", ")}) & synced WebVTT subtitles (${audioE2E.cueCount} cues, seek ${audioE2E.seekTime}s, CC toggle) verified.`);
 
     assert(cdp.externalRequests.length === 0, `Third-party network requests detected (must be 100% vendored): ${cdp.externalRequests.join(", ")}`);
     console.log("✓ Zero third-party network requests verified across entire E2E session (100% self-hosted).");

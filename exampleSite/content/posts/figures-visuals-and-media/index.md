@@ -35,16 +35,19 @@ Wrapping two figures in `<div class="figure-grid">` aligns them evenly across th
   </figure>
 </div>
 
-## Native HTML5 Audio and Video
+## Native HTML5 Audio, Synced Subtitles, and Video
 
-Audio clips and short technical screen recordings sit inside `.media-frame` containers with neutral surface backing and captions.
+Monograph provides a zero-dependency `audio` shortcode for both plain audio playback and spoken-word clips paired with WebVTT subtitles. Because browsers do not render `<track>` cues visually on `<audio>` elements, Monograph syncs a live subtitle bar, a toggleable `CC` control, and a click-to-seek timestamped transcript that expands automatically when printed to US Letter paper.
 
-<figure class="media-frame">
-  <audio controls preload="metadata" src="sample-clip.wav">
-    Your browser does not support HTML5 audio.
-  </audio>
-  <figcaption>Audio Sample 1: Synthesized two-second harmonic chime (PCM WAV, 44.1 kHz) verifying native audio player layout.</figcaption>
-</figure>
+### Plain Audio Playback
+
+{{< audio src="sample-clip.wav" title="Harmonic Chime (Plain Audio)" caption="Audio Sample 1: Synthesized two-second harmonic chime (PCM WAV, 44.1 kHz) verifying standard HTML5 audio playback." >}}
+
+### Audio With Synchronized WebVTT Subtitles
+
+{{< audio src="sample-narration.mp3" captions="sample-narration.vtt" lang="en" label="English" title="Editorial Narration (Synced WebVTT Subtitles)" caption="Audio Sample 2: Spoken English excerpt (18.5 s MP3, 64 kbps) paired with millisecond-aligned WebVTT cues, live caption display, and a clickable transcript." >}}
+
+### Native HTML5 Video
 
 <figure class="media-frame">
   <video controls playsinline preload="metadata" poster="photo-landscape.png" src="sample-motion.mp4">
