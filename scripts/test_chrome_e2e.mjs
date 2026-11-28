@@ -412,7 +412,26 @@ async function main() {
     if (SCREENSHOT_DIR) {
       fs.writeFileSync(path.join(SCREENSHOT_DIR, "print-tables-from-dark.pdf"), pdfBuf);
     }
-    console.log(`✓ Print stylesheet & PDF E2E verified from dark mode (${Math.round(pdfBuf.length / 1024)} KB PDF).`);
+
+    // Verify folded <details> disclosures expand visibly when printing and restore afterward
+    await visit("/posts/editorial-typography-and-callouts/?theme=light", 1440, 900, false, 900);
+    const detailsClosed = await evalJS(`(() => {
+      const d = document.querySelector(".prose details:not(.toc-box)");
+      return { open: d.hasAttribute("open"), h: Math.round(d.getBoundingClientRect().height) };
+    })()`);
+    assert(!detailsClosed.open, `Expected <details> to start closed on screen`);
+    await cdp.send("Emulation.setEmulatedMedia", { media: "print" });
+    await evalJS(`window.dispatchEvent(new Event("beforeprint"))`);
+    await sleep(150);
+    const detailsPrint = await evalJS(`(() => {
+      const d = document.querySelector(".prose details:not(.toc-box)");
+      return { open: d.hasAttribute("open"), h: Math.round(d.getBoundingClientRect().height) };
+    })()`);
+    assert(detailsPrint.open && detailsPrint.h > detailsClosed.h + 15, `Folded <details> failed to expand for print: closed=${JSON.stringify(detailsClosed)} print=${JSON.stringify(detailsPrint)}`);
+    await evalJS(`window.dispatchEvent(new Event("afterprint"))`);
+    const detailsRestored = await evalJS(`document.querySelector(".prose details:not(.toc-box)").hasAttribute("open")`);
+    assert(!detailsRestored, `Expected <details> to restore to closed after afterprint`);
+    console.log(`✓ Print stylesheet & PDF E2E verified from dark mode (${Math.round(pdfBuf.length / 1024)} KB PDF, <details> expanded ${detailsClosed.h}px → ${detailsPrint.h}px).`);
 
     // 6. Real mouse hover E2E tests (inline link, heading anchor reveal, nav, buttons, contrast)
     await visit("/posts/editorial-typography-and-callouts/?theme=light", 1440, 900, false, 1000);

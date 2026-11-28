@@ -73,4 +73,20 @@
       });
     });
   });
+
+  window.addEventListener("beforeprint", function () {
+    document.querySelectorAll(".prose details:not(.toc-box)").forEach(function (el) {
+      if (!el.hasAttribute("open")) {
+        el.setAttribute("data-was-closed", "true");
+        el.setAttribute("open", "");
+      }
+    });
+  });
+
+  window.addEventListener("afterprint", function () {
+    document.querySelectorAll(".prose details[data-was-closed]").forEach(function (el) {
+      el.removeAttribute("open");
+      el.removeAttribute("data-was-closed");
+    });
+  });
 })();

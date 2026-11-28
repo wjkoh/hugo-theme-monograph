@@ -205,6 +205,28 @@
       margin-block: 10pt;
     }
 
+    /* Auto-expand folded content <details> disclosures on paper */
+    .prose details:not(.toc-box) {
+      padding: 8pt 10pt;
+      margin-block: 10pt;
+    }
+
+    .prose details:not(.toc-box)::details-content {
+      content-visibility: visible;
+      display: block;
+    }
+
+    .prose details:not(.toc-box) > summary {
+      list-style: none;
+      margin-bottom: 5pt;
+      padding-bottom: 4pt;
+      border-bottom: 0.5pt solid #d4d4d4;
+    }
+
+    .prose details:not(.toc-box) > summary::-webkit-details-marker {
+      display: none;
+    }
+
     .mermaid-frame {
       padding: 8pt;
       margin-block: 10pt;
