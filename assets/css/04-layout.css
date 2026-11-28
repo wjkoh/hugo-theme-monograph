@@ -72,7 +72,7 @@
   }
 
   .site-brand:hover {
-    color: var(--accent);
+    color: var(--ink-secondary);
   }
 
   .site-nav-group {
@@ -233,7 +233,11 @@
   }
 
   .post-card-title a:hover {
-    color: var(--accent);
+    color: var(--accent-hover);
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.16em;
+    text-decoration-color: var(--link-underline);
   }
 
   .post-card-summary {
@@ -401,7 +405,8 @@
 
   .term-card:hover {
     border-color: var(--border-strong);
-    color: var(--accent);
+    background: var(--bg-surface-strong);
+    color: var(--accent-hover);
   }
 
   .term-count {

@@ -40,9 +40,11 @@
     --border-subtle: light-dark(#e5e2d9, #2b2a26);
     --border-strong: light-dark(#cfcbb8, #44423b);
 
-    --accent: light-dark(#1d4ed8, #79b8ff);
-    --accent-hover: light-dark(#1e40af, #a5d0ff);
-    --accent-soft: light-dark(rgba(29, 78, 216, 0.08), rgba(121, 184, 255, 0.12));
+    --accent: light-dark(#1a1916, #eceae4);
+    --accent-hover: light-dark(#000000, #ffffff);
+    --accent-soft: light-dark(rgba(26, 25, 22, 0.07), rgba(236, 234, 228, 0.12));
+    --link-underline: light-dark(#9c978b, #6f6c64);
+    --link-underline-hover: light-dark(#1a1916, #eceae4);
 
     /* Callout semantics */
     --alert-note: light-dark(#1d4ed8, #60a5fa);

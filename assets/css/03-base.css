@@ -14,17 +14,22 @@
   }
 
   a {
-    color: var(--accent);
+    color: var(--ink-primary);
     text-decoration: underline;
     text-decoration-thickness: 1px;
     text-underline-offset: 0.22em;
-    text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent);
-    transition: color 140ms ease, text-decoration-color 140ms ease;
+    text-decoration-color: var(--link-underline);
+    transition:
+      color 140ms ease,
+      text-decoration-color 140ms ease,
+      text-decoration-thickness 140ms ease,
+      background-color 140ms ease;
   }
 
   a:hover {
     color: var(--accent-hover);
-    text-decoration-color: currentColor;
+    text-decoration-color: var(--link-underline-hover);
+    text-decoration-thickness: 1.5px;
   }
 
   :focus-visible {
