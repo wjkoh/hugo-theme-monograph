@@ -79,8 +79,8 @@
     width: 100%;
     border-collapse: collapse;
     font-family: var(--font-sans);
-    font-size: 0.89rem;
-    line-height: 1.5;
+    font-size: 0.96rem;
+    line-height: 1.52;
     font-variant-numeric: tabular-nums;
     margin: 0;
   }
@@ -91,9 +91,9 @@
   }
 
   .table-outer th {
-    padding: 0.7rem 0.9rem;
+    padding: 0.78rem 0.95rem;
     text-align: left;
-    font-size: 0.8rem;
+    font-size: 0.875rem;
     font-weight: 650;
     letter-spacing: 0.015em;
     color: var(--ink-primary);
@@ -101,7 +101,7 @@
   }
 
   .table-outer td {
-    padding: 0.68rem 0.9rem;
+    padding: 0.75rem 0.95rem;
     vertical-align: top;
     color: var(--ink-primary);
     border-top: 1px solid var(--border-subtle);
@@ -119,7 +119,7 @@
   .table-outer td[style*="text-align: right"] {
     white-space: nowrap;
     font-family: var(--font-mono);
-    font-size: 0.84rem;
+    font-size: 0.9rem;
   }
 
   .table-outer tbody tr:has(.row-highlight) {
@@ -132,18 +132,18 @@
 
   @media (max-width: 640px) {
     .table-outer table {
-      font-size: 0.83rem;
+      font-size: 0.9rem;
     }
 
     .table-outer th,
     .table-outer td {
-      padding: 0.55rem 0.7rem;
+      padding: 0.6rem 0.75rem;
     }
   }
 
   /* Code Blocks (breakout track) */
   .code-frame {
-    margin-block: 1.75rem;
+    margin-block: 1.9rem;
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-md);
     background: var(--bg-code);
@@ -154,11 +154,11 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 0.42rem 0.85rem;
+    padding: 0.5rem 0.95rem;
     background: var(--bg-surface);
     border-bottom: 1px solid var(--border-subtle);
     font-family: var(--font-mono);
-    font-size: 0.73rem;
+    font-size: 0.8125rem;
     color: var(--ink-muted);
   }
 
@@ -170,13 +170,13 @@
 
   .code-copy-btn {
     font-family: var(--font-sans);
-    font-size: 0.74rem;
+    font-size: 0.8125rem;
     font-weight: 500;
     color: var(--ink-secondary);
     background: var(--bg-page);
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-sm);
-    padding: 0.16rem 0.55rem;
+    padding: 0.22rem 0.65rem;
     cursor: pointer;
     transition: color 140ms ease, border-color 140ms ease;
   }
@@ -194,12 +194,12 @@
   .prose > .highlight pre,
   .prose pre {
     margin: 0;
-    padding: 1rem 1.15rem;
+    padding: 1.1rem 1.25rem;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
     font-family: var(--font-mono);
-    font-size: 0.855rem;
-    line-height: 1.58;
+    font-size: 0.9375rem;
+    line-height: 1.6;
     background: var(--bg-code);
     tab-size: 2;
   }
@@ -214,11 +214,11 @@
 
   /* GitHub-Style Blockquote Alerts */
   .callout {
-    margin-block: 1.65rem;
-    padding: 0.95rem 1.15rem;
+    margin-block: 1.8rem;
+    padding: 1.1rem 1.35rem;
     border-radius: var(--radius-md);
     border: 1px solid var(--border-subtle);
-    border-left: 3.5px solid var(--alert-note);
+    border-left: 4px solid var(--alert-note);
     background: var(--alert-note-bg);
   }
 
@@ -227,17 +227,17 @@
     align-items: center;
     gap: 0.45rem;
     font-family: var(--font-sans);
-    font-size: 0.84rem;
+    font-size: 0.875rem;
     font-weight: 700;
-    letter-spacing: 0.02em;
+    letter-spacing: 0.03em;
     text-transform: uppercase;
     color: var(--alert-note);
-    margin: 0 0 0.45rem;
+    margin: 0 0 0.5rem;
   }
 
   .callout p {
     margin: 0;
-    font-size: 0.96rem;
+    font-size: 0.95em;
     line-height: 1.62;
   }
 
@@ -363,7 +363,7 @@
   .prose details:not(.toc-box) > summary {
     cursor: pointer;
     font-family: var(--font-sans);
-    font-size: 0.93rem;
+    font-size: 0.98rem;
     font-weight: 600;
     color: var(--ink-primary);
   }
@@ -412,45 +412,45 @@
 
   /* Citation Box */
   .citation-box {
-    margin-top: 2.5rem;
-    padding: 1.15rem 1.3rem;
+    margin-top: 2.75rem;
+    padding: 1.25rem 1.45rem;
     background: var(--bg-surface);
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-md);
-    font-size: 0.9rem;
+    font-size: 1rem;
   }
 
   .citation-header {
     font-family: var(--font-sans);
-    font-size: 0.74rem;
+    font-size: 0.8125rem;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.08em;
     color: var(--ink-muted);
-    margin: 0 0 0.65rem;
+    margin: 0 0 0.7rem;
   }
 
   .citation-apa {
-    margin: 0 0 0.75rem;
-    line-height: 1.55;
+    margin: 0 0 0.85rem;
+    line-height: 1.58;
     color: var(--ink-primary);
   }
 
   .citation-bibtex summary {
     cursor: pointer;
     font-family: var(--font-mono);
-    font-size: 0.8rem;
+    font-size: 0.875rem;
     color: var(--ink-secondary);
   }
 
   .citation-bibtex pre {
-    margin-top: 0.55rem;
-    padding: 0.75rem 0.9rem;
+    margin-top: 0.65rem;
+    padding: 0.85rem 1rem;
     background: var(--bg-page);
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-sm);
-    font-size: 0.78rem;
-    line-height: 1.45;
+    font-size: 0.875rem;
+    line-height: 1.5;
     overflow-x: auto;
   }
 }

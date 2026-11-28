@@ -332,11 +332,39 @@ async function main() {
     assert(!syntaxAndJs.urlHasTheme, "Theme toggle did not clear ?theme query param after manual override.");
     console.log("✓ Color syntax highlighting (dark + light) and interactive theme toggle E2E verified.");
 
-    // 4. Task list non-flex check
+    // 4. Task list non-flex check + researched typography readability floors (desktop & mobile)
+    await visit("/posts/editorial-typography-and-callouts/?theme=light", 1440, 900, false, 900);
+    const desktopType = await evalJS(`(() => {
+      const bodyCs = getComputedStyle(document.body);
+      const metaCs = getComputedStyle(document.querySelector(".article-meta"));
+      const calloutCs = getComputedStyle(document.querySelector(".callout p"));
+      const footnoteCs = getComputedStyle(document.querySelector(".footnotes"));
+      const bodyPx = parseFloat(bodyCs.fontSize);
+      const lineRatio = parseFloat(bodyCs.lineHeight) / bodyPx;
+      return {
+        bodyPx,
+        lineRatio,
+        metaPx: parseFloat(metaCs.fontSize),
+        calloutPx: parseFloat(calloutCs.fontSize),
+        footnotePx: parseFloat(footnoteCs.fontSize),
+      };
+    })()`);
+    assert(desktopType.bodyPx >= 19, `Desktop body text too small for low-x-height serif: ${desktopType.bodyPx}px`);
+    assert(desktopType.lineRatio >= 1.5 && desktopType.lineRatio <= 1.8, `Desktop line-height ratio out of range: ${desktopType.lineRatio}`);
+    assert(desktopType.metaPx >= 13.5, `Secondary metadata below 14px floor: ${desktopType.metaPx}px`);
+    assert(desktopType.calloutPx >= 17, `Callout body too small: ${desktopType.calloutPx}px`);
+    assert(desktopType.footnotePx >= 15.5, `Footnotes too small: ${desktopType.footnotePx}px`);
+
     await visit("/posts/editorial-typography-and-callouts/?theme=light", 390, 844, true, 900);
-    const taskDisplay = await evalJS(`getComputedStyle(document.querySelector('.prose li:has(> input[type="checkbox"])')).display`);
-    assert(taskDisplay !== "flex", `Task list <li> must not use display:flex (breaks inline <code>), got ${taskDisplay}`);
-    console.log(`✓ Task list CSS layout verified (display=${taskDisplay}).`);
+    const mobileType = await evalJS(`(() => ({
+      taskDisplay: getComputedStyle(document.querySelector('.prose li:has(> input[type="checkbox"])')).display,
+      bodyPx: parseFloat(getComputedStyle(document.body).fontSize),
+      metaPx: parseFloat(getComputedStyle(document.querySelector(".article-meta")).fontSize),
+    }))()`);
+    assert(mobileType.taskDisplay !== "flex", `Task list <li> must not use display:flex (breaks inline <code>), got ${mobileType.taskDisplay}`);
+    assert(mobileType.bodyPx >= 17.5, `Mobile body text too small: ${mobileType.bodyPx}px`);
+    assert(mobileType.metaPx >= 13.5, `Mobile metadata below 14px floor: ${mobileType.metaPx}px`);
+    console.log(`✓ Readability floors verified (desktop ${desktopType.bodyPx}px / ${desktopType.lineRatio.toFixed(2)}lh, mobile ${mobileType.bodyPx}px, meta ${desktopType.metaPx}px, task display=${mobileType.taskDisplay}).`);
 
     // 5. Print stylesheet E2E (forced from dark mode!) + PDF output verification
     await visit("/posts/tables-and-quantitative-math/?theme=dark", 1440, 900, false, 1400);

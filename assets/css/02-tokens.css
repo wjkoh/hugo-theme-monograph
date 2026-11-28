@@ -7,34 +7,38 @@
     --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, ui-sans-serif, sans-serif;
     --font-mono: "JetBrains Mono", "SFMono-Regular", ui-monospace, Menlo, Monaco, Consolas, monospace;
 
-    /* Fluid type scale */
-    --text-xs: 0.78rem;
-    --text-sm: 0.875rem;
-    --text-base: clamp(1.03rem, 0.99rem + 0.22vw, 1.125rem);
-    --text-lead: clamp(1.12rem, 1.06rem + 0.3vw, 1.26rem);
-    --text-h4: 1.08rem;
-    --text-h3: clamp(1.2rem, 1.14rem + 0.35vw, 1.35rem);
-    --text-h2: clamp(1.42rem, 1.32rem + 0.55vw, 1.68rem);
-    --text-h1: clamp(1.85rem, 1.55rem + 1.4vw, 2.55rem);
+    /*
+     * Research-backed fluid type scale:
+     * - Body: 18px mobile -> 20px desktop to compensate for Newsreader's low x-height (~0.43)
+     * - Secondary/UI floor: >= 14px (0.875rem) per NN/g & WCAG legibility guidance
+     */
+    --text-xs: 0.875rem;
+    --text-sm: 0.9375rem;
+    --text-base: clamp(1.125rem, 1.07rem + 0.28vw, 1.25rem);
+    --text-lead: clamp(1.2rem, 1.13rem + 0.34vw, 1.4rem);
+    --text-h4: 1.125rem;
+    --text-h3: clamp(1.28rem, 1.2rem + 0.38vw, 1.48rem);
+    --text-h2: clamp(1.52rem, 1.4rem + 0.6vw, 1.88rem);
+    --text-h1: clamp(2rem, 1.65rem + 1.55vw, 2.75rem);
 
-    /* Layout geometry */
-    --content-max: 680px;
+    /* Layout geometry: ~64-68 CPL desktop at 20px serif, 960px symmetric breakout */
+    --content-max: 720px;
     --breakout-side: 120px;
-    --gutter: clamp(1.125rem, 3.5vw, 2.25rem);
+    --gutter: clamp(1.25rem, 3.8vw, 2.5rem);
 
-    /* Semantic editorial color palette */
+    /* Semantic editorial color palette (WCAG AA+ >= 6:1 even on muted ink) */
     --bg-page: light-dark(#fafaf7, #141413);
     --bg-surface: light-dark(#f2f0ea, #1c1b19);
     --bg-surface-strong: light-dark(#eae7de, #242320);
     --bg-code: light-dark(#f4f3ee, #1a1917);
     --bg-inline-code: light-dark(#efede6, #24231f);
 
-    --ink-primary: light-dark(#1c1b18, #e8e6e0);
-    --ink-secondary: light-dark(#58554d, #9d998f);
-    --ink-muted: light-dark(#767268, #7e7a71);
+    --ink-primary: light-dark(#1a1916, #eceae4);
+    --ink-secondary: light-dark(#4a4740, #b0aca2);
+    --ink-muted: light-dark(#625e55, #9e9a90);
 
     --border-subtle: light-dark(#e5e2d9, #2b2a26);
-    --border-strong: light-dark(#cfcbb8, #3f3d37);
+    --border-strong: light-dark(#cfcbb8, #44423b);
 
     --accent: light-dark(#1d4ed8, #79b8ff);
     --accent-hover: light-dark(#1e40af, #a5d0ff);
