@@ -126,7 +126,10 @@ function assert(cond, msg) {
 function rgbLuminance(rgbStr) {
   const m = rgbStr.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
   if (!m) throw new Error(`Cannot parse RGB color: ${rgbStr}`);
-  const [r, g, b] = [Number(m[1]), Number(m[2]), Number(m[3])].map((v) => v / 255);
+  const [r, g, b] = [Number(m[1]), Number(m[2]), Number(m[3])].map((v) => {
+    const s = v / 255;
+    return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+  });
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
@@ -386,6 +389,64 @@ async function main() {
       fs.writeFileSync(path.join(SCREENSHOT_DIR, "print-tables-from-dark.pdf"), pdfBuf);
     }
     console.log(`✓ Print stylesheet & PDF E2E verified from dark mode (${Math.round(pdfBuf.length / 1024)} KB PDF).`);
+
+    // 6. Real mouse hover E2E tests (inline link, heading anchor reveal, nav, buttons, contrast)
+    await visit("/posts/editorial-typography-and-callouts/?theme=light", 1440, 900, false, 1000);
+
+    async function moveMouseTo(selector) {
+      const box = await evalJS(`(() => {
+        const el = document.querySelector(${JSON.stringify(selector)});
+        if (!el) return null;
+        el.scrollIntoView({ block: "center" });
+        const r = el.getBoundingClientRect();
+        return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) };
+      })()`);
+      assert(box !== null, `Hover target not found: ${selector}`);
+      await cdp.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: box.x, y: box.y });
+      await sleep(220);
+      return box;
+    }
+
+    // Move mouse away first to guarantee resting baseline
+    await cdp.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: 5, y: 5 });
+    await sleep(200);
+
+    const linkBefore = await evalJS(`(() => {
+      const a = document.querySelector(".prose p a:not(.footnote-ref)");
+      const cs = getComputedStyle(a);
+      return { color: cs.color, decColor: cs.textDecorationColor, bg: cs.backgroundColor };
+    })()`);
+    await moveMouseTo(".prose p a:not(.footnote-ref)");
+    const linkHover = await evalJS(`(() => {
+      const a = document.querySelector(".prose p a:not(.footnote-ref)");
+      const cs = getComputedStyle(a);
+      return { color: cs.color, decColor: cs.textDecorationColor, bg: cs.backgroundColor, pageBg: getComputedStyle(document.body).backgroundColor };
+    })()`);
+    assert(
+      linkBefore.color !== linkHover.color || linkBefore.decColor !== linkHover.decColor || linkBefore.bg !== linkHover.bg,
+      `Inline link had no visible hover state change: before=${JSON.stringify(linkBefore)} hover=${JSON.stringify(linkHover)}`
+    );
+    const linkHoverContrast = (Math.max(rgbLuminance(linkHover.pageBg), rgbLuminance(linkHover.color)) + 0.05) /
+      (Math.min(rgbLuminance(linkHover.pageBg), rgbLuminance(linkHover.color)) + 0.05);
+    assert(linkHoverContrast >= 4.5, `Hovered link contrast below WCAG AA 4.5:1 (${linkHoverContrast.toFixed(2)}:1)`);
+
+    // Heading anchor reveal on h2:hover
+    await cdp.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: 5, y: 5 });
+    await sleep(200);
+    const anchorBefore = await evalJS(`parseFloat(getComputedStyle(document.querySelector(".prose h2 .heading-anchor")).opacity)`);
+    await moveMouseTo(".prose h2");
+    const anchorHover = await evalJS(`parseFloat(getComputedStyle(document.querySelector(".prose h2 .heading-anchor")).opacity)`);
+    assert(anchorBefore === 0 && anchorHover > 0.9, `Heading anchor failed hover reveal: before=${anchorBefore} hover=${anchorHover}`);
+    await maybeSnap("hover-heading-anchor-desktop-light.png");
+
+    // Theme toggle hover border/color shift
+    await cdp.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: 5, y: 5 });
+    await sleep(200);
+    const btnBefore = await evalJS(`(() => { const cs = getComputedStyle(document.getElementById("theme-toggle")); return { c: cs.color, b: cs.borderColor }; })()`);
+    await moveMouseTo("#theme-toggle");
+    const btnHover = await evalJS(`(() => { const cs = getComputedStyle(document.getElementById("theme-toggle")); return { c: cs.color, b: cs.borderColor }; })()`);
+    assert(btnBefore.c !== btnHover.c || btnBefore.b !== btnHover.b, `Theme toggle had no hover change: ${JSON.stringify(btnBefore)} -> ${JSON.stringify(btnHover)}`);
+    console.log(`✓ Real mouse-hover E2E verified (link hover contrast ${linkHoverContrast.toFixed(1)}:1, heading anchor 0→${anchorHover}, button hover state).`);
 
     console.log("ALL TIER 2 CHROME VISUAL & E2E TESTS PASSED.");
   } finally {
