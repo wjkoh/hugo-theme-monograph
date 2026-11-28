@@ -1,0 +1,15 @@
+{{- $dest := .Destination -}}
+{{- $isExternal := or (strings.HasPrefix $dest "http://") (strings.HasPrefix $dest "https://") -}}
+{{- $isAnchor := strings.HasPrefix $dest "#" -}}
+{{- $isSpecial := or (strings.HasPrefix $dest "mailto:") (strings.HasPrefix $dest "tel:") -}}
+{{- $href := $dest -}}
+{{- if and (not $isExternal) (not $isAnchor) (not $isSpecial) -}}
+  {{- if strings.HasPrefix $dest "/" -}}
+    {{- $href = strings.TrimPrefix "/" $dest | relURL -}}
+  {{- else -}}
+    {{- with .Page.GetPage $dest -}}
+      {{- $href = .RelPermalink -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+<a href="{{ $href | safeURL }}"{{ with .Title }} title="{{ . }}"{{ end }}{{ if $isExternal }} rel="noopener"{{ end }}>{{ .Text | safeHTML }}</a>

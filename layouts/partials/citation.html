@@ -1,6 +1,7 @@
 {{- $author := .Params.author | default site.Params.author | default site.Title -}}
-{{- $year := .Date.Format "2006" -}}
-{{- $dateFull := .Date.Format "2006, January 2" -}}
+{{- $hasDate := not .Date.IsZero -}}
+{{- $year := cond $hasDate (.Date.Format "2006") (printf "%d" now.Year) -}}
+{{- $dateFull := cond $hasDate (.Date.Format "2006, January 2") "n.d." -}}
 {{- $slugKey := replaceRE "[^a-zA-Z0-9]+" "" (lower (path.Base .RelPermalink)) -}}
 {{- $bibKey := printf "%s%s" $year (substr $slugKey 0 18) -}}
 <section class="citation-box" aria-label="Citation">

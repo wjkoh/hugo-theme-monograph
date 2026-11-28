@@ -1,5 +1,5 @@
 <script type="module">
-  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.12.2/dist/mermaid.esm.min.mjs";
 
   function resolveMermaidTheme() {
     var attr = document.documentElement.getAttribute("data-theme");
@@ -15,7 +15,7 @@
       startOnLoad: false,
       theme: forcedTheme || resolveMermaidTheme(),
       fontFamily: "Inter, -apple-system, BlinkMacSystemFont, sans-serif",
-      securityLevel: "loose"
+      securityLevel: "strict"
     });
     var frames = document.querySelectorAll(".mermaid-frame");
     for (var i = 0; i < frames.length; i++) {

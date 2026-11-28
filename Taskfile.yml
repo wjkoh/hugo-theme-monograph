@@ -11,7 +11,30 @@ tasks:
     cmds:
       - hugo --source exampleSite --themesDir ../.. --theme hugo-theme-monograph --gc --minify --cleanDestinationDir
 
+  test:static:
+    desc: Run Tier 1 static CSS, link, JSON-LD, and multi-config Hugo build tests
+    cmds:
+      - python3 scripts/test_static.py
+
+  test:e2e:
+    desc: Run Tier 2 real-Chrome layout, computed-CSS, interaction, and print PDF E2E tests
+    deps: [build]
+    cmds:
+      - node scripts/test_chrome_e2e.mjs
+
+  test:visual:
+    desc: Run Tier 2 Chrome E2E tests and save desktop/mobile/dark/print visual QA artifacts
+    deps: [build]
+    cmds:
+      - node scripts/test_chrome_e2e.mjs --screenshots qa-screenshots
+
+  test:
+    desc: Run full test suite (Tier 1 static + Tier 2 Chrome E2E)
+    cmds:
+      - task: test:static
+      - task: test:e2e
+
   clean:
-    desc: Clean generated demo build files
+    desc: Clean generated demo build and QA artifact files
     cmds:
       - rm -rf exampleSite/public exampleSite/resources qa-screenshots

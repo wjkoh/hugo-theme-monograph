@@ -21,6 +21,7 @@
         packages = [
           pkgs.hugo
           pkgs.go-task
+          pkgs.nodejs
           pkgs.python3
         ];
       };

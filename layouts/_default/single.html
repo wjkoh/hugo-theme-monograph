@@ -25,10 +25,10 @@
         <time datetime="{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}">{{ .Date.Format "January 2, 2006" }}</time>
         {{- end }}
         {{- with (.Params.author | default site.Params.author) }}
-        <span class="meta-dot">{{ . }}</span>
+        <span>{{ . }}</span>
         {{- end }}
-        <span class="meta-dot">{{ .ReadingTime }} min read</span>
-        <span class="meta-dot">{{ .WordCount }} words</span>
+        <span>{{ .ReadingTime }} min read</span>
+        <span>{{ .WordCount }} words</span>
       </div>
 
       <div class="article-meta-actions">
@@ -55,7 +55,12 @@
     {{- with .Params.tags }}
     <ul class="tag-list" aria-label="Tags">
       {{- range . }}
-      <li><a class="tag-pill" href="{{ (printf "/tags/%s/" (. | urlize)) | relURL }}">#{{ . }}</a></li>
+      {{- $tag := . -}}
+      {{- with site.GetPage (printf "/tags/%s" ($tag | urlize)) }}
+      <li><a class="tag-pill" href="{{ .RelPermalink }}">#{{ $tag }}</a></li>
+      {{- else }}
+      <li><span class="tag-pill">#{{ $tag }}</span></li>
+      {{- end }}
       {{- end }}
     </ul>
     {{- end }}

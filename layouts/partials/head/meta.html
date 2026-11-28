@@ -12,14 +12,37 @@
 {{- end }}
 
 {{- /* OpenGraph & Twitter Cards */ -}}
+{{- $ogImage := "" -}}
+{{- with .Params.images -}}
+  {{- $first := index . 0 -}}
+  {{- with $.Resources.GetMatch $first -}}
+    {{- $ogImage = .Permalink -}}
+  {{- else -}}
+    {{- $ogImage = $first | absURL -}}
+  {{- end -}}
+{{- else -}}
+  {{- with .Resources.GetMatch "og-image.*" -}}
+    {{- $ogImage = .Permalink -}}
+  {{- else -}}
+    {{- with site.Params.defaultImage -}}
+      {{- $ogImage = . | absURL -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
 <meta property="og:title" content="{{ if .IsHome }}{{ site.Title }}{{ else }}{{ .Title }}{{ end }}">
 <meta property="og:description" content="{{ $desc | plainify }}">
 <meta property="og:type" content="{{ if .IsPage }}article{{ else }}website{{ end }}">
 <meta property="og:url" content="{{ .Permalink }}">
 <meta property="og:site_name" content="{{ site.Title }}">
-<meta name="twitter:card" content="summary_large_image">
+{{- with $ogImage }}
+<meta property="og:image" content="{{ . }}">
+{{- end }}
+<meta name="twitter:card" content="{{ if $ogImage }}summary_large_image{{ else }}summary{{ end }}">
 <meta name="twitter:title" content="{{ if .IsHome }}{{ site.Title }}{{ else }}{{ .Title }}{{ end }}">
 <meta name="twitter:description" content="{{ $desc | plainify }}">
+{{- with $ogImage }}
+<meta name="twitter:image" content="{{ . }}">
+{{- end }}
 
 {{- /* Optional Google Fonts (Newsreader + Inter + JetBrains Mono) with graceful system fallback */ -}}
 {{- if ne site.Params.loadWebFonts false }}
@@ -51,7 +74,7 @@
   {{- $ld = merge $ld (dict "keywords" (delimit . ", ")) -}}
 {{- end }}
 {{- with $mdOut }}
-  {{- $ld = merge $ld (dict "sameAs" (slice .Permalink)) -}}
+  {{- $ld = merge $ld (dict "encoding" (dict "@type" "MediaObject" "encodingFormat" "text/markdown" "contentUrl" .Permalink)) -}}
 {{- end }}
 <script type="application/ld+json">{{ $ld | jsonify | safeJS }}</script>
 {{- else }}

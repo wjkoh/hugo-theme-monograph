@@ -92,3 +92,23 @@ Monograph's `render-image.html` supports URL fragments directly in standard Mark
 - `![Caption](figure.svg#border)` — adds a crisp hairline frame and soft shadow inside the prose column.
 - `![Caption](chart.svg#wide)` — expands the figure into the `920px` desktop breakout column.
 - `![Caption](chart.svg#wide-border)` — combines breakout width and border framing.
+
+## Testing & Visual QA
+
+Monograph ships with a zero-dependency two-tier test suite that runs locally and on every push/PR in GitHub Actions:
+
+```bash
+# Run both Tier 1 static tests and Tier 2 real-Chrome E2E tests
+task test
+
+# Tier 1 only: CSS @layer invariants, subpath + root/no-taxonomy matrix builds,
+# internal link integrity, JSON-LD validation, and AI-native output checks
+task test:static
+
+# Tier 2 only: headless Google Chrome CDP layout, breakout geometry, light/dark
+# luminance, syntax color, table wrapping, interactive JS, Mermaid, and print PDF tests
+task test:e2e
+
+# Tier 2 + save desktop, mobile, dark, and print QA artifacts into qa-screenshots/
+task test:visual
+```

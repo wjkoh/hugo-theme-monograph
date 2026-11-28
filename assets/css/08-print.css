@@ -211,6 +211,17 @@
       overflow: visible;
     }
 
+    /* Keep dark-rendered Mermaid SVGs readable on white paper without async JS re-render races */
+    :root[data-theme="dark"] .mermaid-frame svg {
+      filter: invert(0.92) hue-rotate(180deg);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .mermaid-frame svg {
+        filter: invert(0.92) hue-rotate(180deg);
+      }
+    }
+
     .katex-display {
       overflow: visible;
       break-inside: avoid;

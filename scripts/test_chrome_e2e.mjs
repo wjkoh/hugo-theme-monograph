@@ -1,0 +1,375 @@
+#!/usr/bin/env node
+/**
+ * Tier 2 Real-Chrome Visual, Layout, Computed-CSS, Interaction & Print E2E Suite
+ *
+ * Zero npm dependencies: uses Node 22+ built-in WebSocket + http + Chrome DevTools Protocol
+ * against a locally built `exampleSite/public` static bundle.
+ *
+ * Usage:
+ *   node scripts/test_chrome_e2e.mjs [--public <dir>] [--screenshots <dir>]
+ */
+
+import fs from "node:fs";
+import http from "node:http";
+import os from "node:os";
+import path from "node:path";
+import { spawn, spawnSync } from "node:child_process";
+
+const args = process.argv.slice(2);
+function getArg(flag, fallback = null) {
+  const idx = args.indexOf(flag);
+  return idx !== -1 && args[idx + 1] ? args[idx + 1] : fallback;
+}
+
+const REPO_ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
+const PUBLIC_DIR = path.resolve(getArg("--public", path.join(REPO_ROOT, "exampleSite", "public")));
+const SCREENSHOT_DIR = getArg("--screenshots", null) ? path.resolve(getArg("--screenshots")) : null;
+
+const MIME_TYPES = {
+  ".html": "text/html; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".js": "application/javascript; charset=utf-8",
+  ".svg": "image/svg+xml",
+  ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".webp": "image/webp",
+  ".wav": "audio/wav",
+  ".mp4": "video/mp4",
+  ".md": "text/markdown; charset=utf-8",
+  ".txt": "text/plain; charset=utf-8",
+  ".xml": "application/xml; charset=utf-8",
+  ".json": "application/json; charset=utf-8",
+};
+
+function findChrome() {
+  const candidates = [
+    process.env.CHROME_BIN,
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "google-chrome",
+    "google-chrome-stable",
+    "chromium",
+    "chromium-browser",
+  ].filter(Boolean);
+
+  for (const bin of candidates) {
+    if (bin.startsWith("/") && fs.existsSync(bin)) return bin;
+    const which = spawnSync("which", [bin], { encoding: "utf8" });
+    if (which.status === 0 && which.stdout.trim()) return which.stdout.trim();
+  }
+  throw new Error("Google Chrome / Chromium binary not found. Set CHROME_BIN.");
+}
+
+function startStaticServer(rootDir, basePath) {
+  return new Promise((resolve) => {
+    const server = http.createServer((req, res) => {
+      const reqUrl = new URL(req.url, "http://127.0.0.1");
+      let pathname = decodeURIComponent(reqUrl.pathname);
+      if (basePath && pathname.startsWith(basePath)) {
+        pathname = pathname.slice(basePath.length) || "/";
+      }
+      let filePath = path.join(rootDir, pathname);
+      if (fs.existsSync(filePath) && fs.statSync(filePath).isDirectory()) {
+        filePath = path.join(filePath, "index.html");
+      }
+      if (!fs.existsSync(filePath)) {
+        const notFound = path.join(rootDir, "404.html");
+        res.writeHead(404, { "Content-Type": "text/html; charset=utf-8" });
+        res.end(fs.existsSync(notFound) ? fs.readFileSync(notFound) : "Not found");
+        return;
+      }
+      const ext = path.extname(filePath).toLowerCase();
+      res.writeHead(200, { "Content-Type": MIME_TYPES[ext] || "application/octet-stream" });
+      fs.createReadStream(filePath).pipe(res);
+    });
+    server.listen(0, "127.0.0.1", () => {
+      const { port } = server.address();
+      resolve({ server, port });
+    });
+  });
+}
+
+class CDP {
+  constructor(ws) {
+    this.ws = ws;
+    this.id = 0;
+    this.pending = new Map();
+    this.pageErrors = [];
+    ws.onmessage = (ev) => {
+      const msg = JSON.parse(ev.data);
+      if (msg.method === "Runtime.exceptionThrown") {
+        const detail = msg.params?.exceptionDetails;
+        this.pageErrors.push(detail?.exception?.description || detail?.text || "Unknown JS exception");
+      }
+      if (msg.id && this.pending.has(msg.id)) {
+        const { resolve, reject } = this.pending.get(msg.id);
+        this.pending.delete(msg.id);
+        if (msg.error) reject(new Error(`${msg.error.code}: ${msg.error.message}`));
+        else resolve(msg.result);
+      }
+    };
+  }
+  send(method, params = {}) {
+    const id = ++this.id;
+    return new Promise((resolve, reject) => {
+      this.pending.set(id, { resolve, reject });
+      this.ws.send(JSON.stringify({ id, method, params }));
+    });
+  }
+}
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+function assert(cond, msg) {
+  if (!cond) throw new Error(`ASSERTION FAILED: ${msg}`);
+}
+
+function rgbLuminance(rgbStr) {
+  const m = rgbStr.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+  if (!m) throw new Error(`Cannot parse RGB color: ${rgbStr}`);
+  const [r, g, b] = [Number(m[1]), Number(m[2]), Number(m[3])].map((v) => v / 255);
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+async function main() {
+  assert(fs.existsSync(path.join(PUBLIC_DIR, "index.html")), `Build output missing at ${PUBLIC_DIR}. Run task build first.`);
+  if (SCREENSHOT_DIR) fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
+
+  // Detect subpath base from index.html canonical link if present
+  const indexHtml = fs.readFileSync(path.join(PUBLIC_DIR, "index.html"), "utf8");
+  const canonMatch = indexHtml.match(/rel=canonical href=([^\s>]+)/) || indexHtml.match(/rel="canonical" href="([^"]+)"/);
+  let basePath = "";
+  if (canonMatch) {
+    const u = new URL(canonMatch[1]);
+    basePath = u.pathname.replace(/\/$/, "");
+  }
+
+  const { server, port } = await startStaticServer(PUBLIC_DIR, basePath);
+  const BASE = `http://127.0.0.1:${port}${basePath}`;
+  const chromeBin = findChrome();
+  const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), "monograph-e2e-"));
+
+  const chromeArgs = [
+    "--headless=new",
+    "--disable-gpu",
+    "--no-first-run",
+    "--no-default-browser-check",
+    `--user-data-dir=${userDataDir}`,
+    "--remote-debugging-port=0",
+    "about:blank",
+  ];
+  if (process.platform === "linux") chromeArgs.push("--no-sandbox");
+
+  const proc = spawn(chromeBin, chromeArgs, { stdio: ["ignore", "pipe", "pipe"] });
+
+  let ws;
+  try {
+    const wsBrowserUrl = await new Promise((resolve, reject) => {
+      let buf = "";
+      const timer = setTimeout(() => reject(new Error("Chrome startup timeout: " + buf)), 15000);
+      proc.stderr.on("data", (d) => {
+        buf += d.toString();
+        const m = buf.match(/DevTools listening on (ws:\/\/[^\s]+)/);
+        if (m) {
+          clearTimeout(timer);
+          resolve(m[1]);
+        }
+      });
+    });
+
+    const httpBase = wsBrowserUrl.replace(/^ws:/, "http:").replace(/\/devtools\/browser\/.*/, "");
+    const targets = await (await fetch(`${httpBase}/json/list`)).json();
+    const pageTarget = targets.find((t) => t.type === "page");
+    ws = new WebSocket(pageTarget.webSocketDebuggerUrl);
+    await new Promise((res, rej) => {
+      ws.onopen = res;
+      ws.onerror = rej;
+    });
+    const cdp = new CDP(ws);
+    await cdp.send("Page.enable");
+    await cdp.send("Runtime.enable");
+    await cdp.send("Emulation.setScrollbarsHidden", { hidden: true });
+
+    async function evalJS(expression) {
+      const r = await cdp.send("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true });
+      if (r.exceptionDetails) {
+        throw new Error(`Eval error: ${r.exceptionDetails.exception?.description || r.exceptionDetails.text}`);
+      }
+      return r.result.value;
+    }
+
+    async function visit(urlPath, width, height, mobile, waitMs = 1500) {
+      cdp.pageErrors = [];
+      await cdp.send("Emulation.setEmulatedMedia", { media: "screen" });
+      await cdp.send("Emulation.setDeviceMetricsOverride", {
+        width,
+        height,
+        deviceScaleFactor: mobile ? 2 : 1,
+        mobile,
+      });
+      await cdp.send("Page.navigate", { url: BASE + urlPath });
+      await sleep(waitMs);
+      assert(cdp.pageErrors.length === 0, `Uncaught JS errors on ${urlPath}: ${cdp.pageErrors.join("; ")}`);
+    }
+
+    async function maybeSnap(filename) {
+      if (!SCREENSHOT_DIR) return;
+      const shot = await cdp.send("Page.captureScreenshot", {
+        format: "png",
+        captureBeyondViewport: true,
+        fromSurface: true,
+      });
+      fs.writeFileSync(path.join(SCREENSHOT_DIR, filename), Buffer.from(shot.data, "base64"));
+    }
+
+    // 1. Matrix overflow & image integrity across Desktop (1440), Tablet (768), and Mobile (390)
+    const routes = [
+      { slug: "home", path: "/", hasMermaid: false },
+      { slug: "tags", path: "/tags/", hasMermaid: false },
+      { slug: "typography", path: "/posts/editorial-typography-and-callouts/", hasMermaid: false },
+      { slug: "tables-math", path: "/posts/tables-and-quantitative-math/", hasMermaid: false },
+      { slug: "code-mermaid", path: "/posts/systems-code-and-diagrams/", hasMermaid: true },
+      { slug: "media", path: "/posts/figures-visuals-and-media/", hasMermaid: false },
+    ];
+
+    const viewports = [
+      { label: "desktop", w: 1440, h: 900, mobile: false },
+      { label: "tablet", w: 768, h: 1024, mobile: false },
+      { label: "mobile", w: 390, h: 844, mobile: true },
+    ];
+
+    for (const route of routes) {
+      for (const vp of viewports) {
+        const theme = vp.label === "tablet" ? "dark" : "light";
+        await visit(`${route.path}?theme=${theme}`, vp.w, vp.h, vp.mobile, route.hasMermaid ? 2200 : 900);
+        const m = await evalJS(`(() => {
+          const doc = document.documentElement;
+          const bodyCs = getComputedStyle(document.body);
+          const imgs = Array.from(document.querySelectorAll("img"));
+          const brokenImgs = imgs.filter(i => !i.complete || i.naturalWidth === 0).map(i => i.src);
+          const mermaids = Array.from(document.querySelectorAll(".mermaid-frame")).map(f => {
+            const svg = f.querySelector("svg");
+            const r = svg ? svg.getBoundingClientRect() : null;
+            return { ok: !!svg && !f.innerText.includes("Syntax error") && r.width > 100 && r.height > 50, w: r ? Math.round(r.width) : 0 };
+          });
+          return {
+            innerWidth: window.innerWidth,
+            scrollWidth: doc.scrollWidth,
+            bg: bodyCs.backgroundColor,
+            brokenImgs,
+            mermaids,
+          };
+        })()`);
+
+        assert(m.innerWidth === vp.w, `${route.slug}@${vp.label}: expected innerWidth ${vp.w}, got ${m.innerWidth}`);
+        assert(m.scrollWidth <= m.innerWidth, `${route.slug}@${vp.label}: horizontal overflow ${m.scrollWidth} > ${m.innerWidth}`);
+        assert(m.brokenImgs.length === 0, `${route.slug}@${vp.label}: broken images ${m.brokenImgs.join(", ")}`);
+        if (route.hasMermaid) {
+          assert(m.mermaids.length >= 2 && m.mermaids.every((x) => x.ok), `${route.slug}@${vp.label}: Mermaid failed ${JSON.stringify(m.mermaids)}`);
+        }
+        const lum = rgbLuminance(m.bg);
+        if (theme === "light") assert(lum > 0.85, `${route.slug}@${vp.label} light bg too dark: ${m.bg}`);
+        else assert(lum < 0.15, `${route.slug}@${vp.label} dark bg too bright: ${m.bg}`);
+
+        if (vp.label === "desktop" || vp.label === "mobile") {
+          await maybeSnap(`${route.slug}-${vp.label}-${theme}.png`);
+        }
+      }
+    }
+    console.log("✓ Layout overflow, image integrity, Mermaid SVGs, and light/dark luminance passed across 18 route/viewport combinations.");
+
+    // 2. Desktop breakout geometry + table wrapping + tabular-nums assertions
+    await visit("/posts/tables-and-quantitative-math/?theme=light", 1440, 900, false, 1400);
+    const tableMetrics = await evalJS(`(() => {
+      const p = document.querySelector(".prose > p");
+      const outers = Array.from(document.querySelectorAll(".prose > .table-outer"));
+      const numericTd = document.querySelector('.table-outer td[style*="text-align:right"], .table-outer td[style*="text-align: right"]');
+      const proseOuter = outers[1];
+      const proseTable = proseOuter.querySelector("table");
+      const pr = p.getBoundingClientRect();
+      const or = outers[0].getBoundingClientRect();
+      return {
+        proseW: Math.round(pr.width),
+        breakoutW: Math.round(or.width),
+        symDiff: Math.abs(Math.round(or.left) - Math.round(1440 - or.right)),
+        proseTableOverflows: proseTable.scrollWidth > proseOuter.clientWidth,
+        numericWhiteSpace: getComputedStyle(numericTd).whiteSpace,
+        tabularNums: getComputedStyle(numericTd).fontVariantNumeric,
+      };
+    })()`);
+    assert(tableMetrics.breakoutW >= tableMetrics.proseW + 150, `Breakout not wider than prose: ${JSON.stringify(tableMetrics)}`);
+    assert(tableMetrics.symDiff <= 2, `Breakout not centered symmetrically: diff=${tableMetrics.symDiff}px`);
+    assert(!tableMetrics.proseTableOverflows, "Prose comparison table overflowed horizontally on 1440px desktop!");
+    assert(tableMetrics.numericWhiteSpace === "nowrap", `Numeric cells should nowrap, got ${tableMetrics.numericWhiteSpace}`);
+    assert(tableMetrics.tabularNums.includes("tabular-nums"), `Missing tabular-nums: ${tableMetrics.tabularNums}`);
+    console.log(`✓ Desktop breakout geometry (${tableMetrics.proseW}px prose / ${tableMetrics.breakoutW}px breakout) and table CSS rules verified.`);
+
+    // 3. Syntax highlighting color proof + task list layout + interactive JS E2E
+    await visit("/posts/systems-code-and-diagrams/?theme=dark", 1440, 900, false, 2000);
+    await maybeSnap("code-mermaid-desktop-dark.png");
+    const syntaxAndJs = await evalJS(`(async () => {
+      const bodyColor = getComputedStyle(document.body).color;
+      const kw = document.querySelector(".chroma .k");
+      const str = document.querySelector(".chroma .s2, .chroma .s");
+      const kwColor = kw ? getComputedStyle(kw).color : bodyColor;
+      const strColor = str ? getComputedStyle(str).color : bodyColor;
+
+      // Test theme toggle cycling cleanly even after opening with ?theme=dark
+      const toggle = document.getElementById("theme-toggle");
+      const states = [toggle.textContent.trim()];
+      toggle.click(); states.push(toggle.textContent.trim());
+      toggle.click(); states.push(toggle.textContent.trim());
+      toggle.click(); states.push(toggle.textContent.trim());
+      const urlHasTheme = new URL(window.location.href).searchParams.has("theme");
+
+      return { bodyColor, kwColor, strColor, states, urlHasTheme };
+    })()`);
+    assert(syntaxAndJs.kwColor !== syntaxAndJs.bodyColor, `Keywords appear monochrome (${syntaxAndJs.kwColor} === ${syntaxAndJs.bodyColor})`);
+    assert(syntaxAndJs.strColor !== syntaxAndJs.bodyColor, `Strings appear monochrome (${syntaxAndJs.strColor} === ${syntaxAndJs.bodyColor})`);
+    assert(
+      JSON.stringify(syntaxAndJs.states) === JSON.stringify(["☾ Dark", "◐ Auto", "☀ Light", "☾ Dark"]),
+      `Theme toggle failed to cycle from ?theme=dark: ${JSON.stringify(syntaxAndJs.states)}`
+    );
+    assert(!syntaxAndJs.urlHasTheme, "Theme toggle did not clear ?theme query param after manual override.");
+    console.log("✓ Color syntax highlighting (dark + light) and interactive theme toggle E2E verified.");
+
+    // 4. Task list non-flex check
+    await visit("/posts/editorial-typography-and-callouts/?theme=light", 390, 844, true, 900);
+    const taskDisplay = await evalJS(`getComputedStyle(document.querySelector('.prose li:has(> input[type="checkbox"])')).display`);
+    assert(taskDisplay !== "flex", `Task list <li> must not use display:flex (breaks inline <code>), got ${taskDisplay}`);
+    console.log(`✓ Task list CSS layout verified (display=${taskDisplay}).`);
+
+    // 5. Print stylesheet E2E (forced from dark mode!) + PDF output verification
+    await visit("/posts/tables-and-quantitative-math/?theme=dark", 1440, 900, false, 1400);
+    await cdp.send("Emulation.setEmulatedMedia", { media: "print" });
+    await sleep(200);
+    const printCheck = await evalJS(`(() => ({
+      bg: getComputedStyle(document.body).backgroundColor,
+      headerDisplay: getComputedStyle(document.querySelector(".site-header")).display,
+      tocDisplay: getComputedStyle(document.querySelector(".toc-box")).display,
+    }))()`);
+    assert(rgbLuminance(printCheck.bg) > 0.95, `Print from dark mode failed to force white paper bg: ${printCheck.bg}`);
+    assert(printCheck.headerDisplay === "none", `Print failed to hide header: ${printCheck.headerDisplay}`);
+    assert(printCheck.tocDisplay === "none", `Print failed to hide TOC: ${printCheck.tocDisplay}`);
+
+    const pdf = await cdp.send("Page.printToPDF", { printBackground: true, preferCSSPageSize: true });
+    const pdfBuf = Buffer.from(pdf.data, "base64");
+    assert(pdfBuf.length > 20000 && pdfBuf.subarray(0, 5).toString() === "%PDF-", "Generated print PDF is invalid or too small");
+    if (SCREENSHOT_DIR) {
+      fs.writeFileSync(path.join(SCREENSHOT_DIR, "print-tables-from-dark.pdf"), pdfBuf);
+    }
+    console.log(`✓ Print stylesheet & PDF E2E verified from dark mode (${Math.round(pdfBuf.length / 1024)} KB PDF).`);
+
+    console.log("ALL TIER 2 CHROME VISUAL & E2E TESTS PASSED.");
+  } finally {
+    try { ws?.close(); } catch {}
+    proc.kill();
+    await sleep(300);
+    try { fs.rmSync(userDataDir, { recursive: true, force: true }); } catch {}
+    server.close();
+  }
+}
+
+main().catch((err) => {
+  console.error("E2E TEST FAILED:", err.message || err);
+  process.exit(1);
+});

@@ -6,8 +6,9 @@
       <nav aria-label="Primary">
         <ul class="site-nav">
           {{- range . }}
-          {{- $active := eq $.RelPermalink (.url | relURL) }}
-          <li><a href="{{ .url | relURL }}"{{ if $active }} aria-current="page"{{ end }}>{{ .name }}</a></li>
+          {{- $href := cond (or (strings.HasPrefix .url "http://") (strings.HasPrefix .url "https://")) .url (strings.TrimPrefix "/" .url | relURL) -}}
+          {{- $active := eq $.RelPermalink $href }}
+          <li><a href="{{ $href }}"{{ if $active }} aria-current="page"{{ end }}>{{ .name }}</a></li>
           {{- end }}
         </ul>
       </nav>

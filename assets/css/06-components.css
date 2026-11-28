@@ -20,6 +20,10 @@
     justify-content: space-between;
   }
 
+  .toc-box summary::-webkit-details-marker {
+    display: none;
+  }
+
   .toc-box summary::after {
     content: "+";
     font-family: var(--font-mono);
@@ -128,7 +132,6 @@
 
   @media (max-width: 640px) {
     .table-outer table {
-      min-width: 480px;
       font-size: 0.83rem;
     }
 

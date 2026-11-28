@@ -8,7 +8,8 @@
     {{- with site.Params.social }}
     <ul class="social-links" aria-label="Social links">
       {{- range . }}
-      <li><a href="{{ .url }}"{{ if strings.HasPrefix .url "http" }} rel="me noopener"{{ end }}>{{ .name }}</a></li>
+      {{- $isExt := or (strings.HasPrefix .url "http://") (strings.HasPrefix .url "https://") -}}
+      <li><a href="{{ if $isExt }}{{ .url }}{{ else }}{{ strings.TrimPrefix "/" .url | relURL }}{{ end }}"{{ if $isExt }} rel="me noopener"{{ end }}>{{ .name }}</a></li>
       {{- end }}
     </ul>
     {{- end }}
@@ -24,9 +25,9 @@
       <li class="post-card">
         <div class="post-card-meta">
           <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "Jan 2, 2006" }}</time>
-          <span class="meta-dot">{{ .ReadingTime }} min read</span>
+          <span>{{ .ReadingTime }} min read</span>
           {{- with .Params.tags }}
-          <span class="meta-dot">{{ delimit (first 3 .) ", " }}</span>
+          <span>{{ delimit (first 3 .) ", " }}</span>
           {{- end }}
         </div>
         <h3 class="post-card-title"><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>

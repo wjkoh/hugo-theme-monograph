@@ -18,10 +18,9 @@
     --text-h1: clamp(1.85rem, 1.55rem + 1.4vw, 2.55rem);
 
     /* Layout geometry */
-    --measure: 66ch;
-    --breakout-max: 940px;
+    --content-max: 680px;
+    --breakout-side: 120px;
     --gutter: clamp(1.125rem, 3.5vw, 2.25rem);
-    --breakout-extra: clamp(0px, 6vw, 130px);
 
     /* Semantic editorial color palette */
     --bg-page: light-dark(#fafaf7, #141413);
