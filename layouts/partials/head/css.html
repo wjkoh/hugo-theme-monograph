@@ -1,5 +1,8 @@
-{{- $files := slice
-  "css/00-layers.css"
+{{- $files := slice "css/00-layers.css" -}}
+{{- if ne site.Params.loadWebFonts false -}}
+  {{- $files = $files | append "css/00-fonts.css" -}}
+{{- end -}}
+{{- $files = $files | append
   "css/01-reset.css"
   "css/02-tokens.css"
   "css/03-base.css"
@@ -18,5 +21,5 @@
 {{- with resources.Get "css/custom.css" -}}
   {{- $parts = $parts | append . -}}
 {{- end -}}
-{{- $bundle := $parts | resources.Concat "css/monograph.css" | minify | fingerprint -}}
+{{- $bundle := $parts | resources.Concat "css/monograph.css" | minify | fingerprint "sha384" -}}
 <link rel="stylesheet" href="{{ $bundle.RelPermalink }}" integrity="{{ $bundle.Data.Integrity }}">

@@ -13,6 +13,7 @@ Verifies:
 """
 
 import glob
+import hashlib
 import html.parser
 import json
 import os
@@ -34,6 +35,7 @@ class LinkAndSchemaParser(html.parser.HTMLParser):
         super().__init__()
         self.links = []
         self.assets = []
+        self.sri_resources = []
         self.md_alternates = []
         self.jsonld_blocks = []
         self._in_jsonld = False
@@ -50,12 +52,14 @@ class LinkAndSchemaParser(html.parser.HTMLParser):
                 self.md_alternates.append(attr["href"])
             if attr.get("rel") == "stylesheet" and "href" in attr:
                 self.assets.append(attr["href"])
+                self.sri_resources.append(("stylesheet", attr["href"], attr.get("integrity", "")))
         elif tag == "script":
             if attr.get("type") == "application/ld+json":
                 self._in_jsonld = True
                 self._jsonld_buf = []
             elif "src" in attr:
                 self.assets.append(attr["src"])
+                self.sri_resources.append(("script", attr["src"], attr.get("integrity", "")))
 
     def handle_data(self, data):
         if self._in_jsonld:
@@ -83,6 +87,41 @@ def test_css_invariants():
         assert "!important" not in text, f"Disallowed !important in screen stylesheet {name}"
 
     print("✓ CSS invariants passed (layer order verified, zero !important in screen CSS).")
+
+
+def test_vendor_checksums():
+    manifest_path = os.path.join(REPO_ROOT, "VENDOR_CHECKSUMS.sha256")
+    assert os.path.isfile(manifest_path), "Missing VENDOR_CHECKSUMS.sha256"
+
+    expected = {}
+    with open(manifest_path, "r", encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if not line or line.startswith("#"):
+                continue
+            digest, rel = line.split(None, 1)
+            expected[rel.strip()] = digest
+
+    assert len(expected) > 0, "VENDOR_CHECKSUMS.sha256 is empty"
+
+    actual_files = set()
+    for base_rel in ("assets/vendor", "static/vendor"):
+        full_base = os.path.join(REPO_ROOT, base_rel)
+        if os.path.isdir(full_base):
+            for dirpath, _, filenames in os.walk(full_base):
+                for fn in filenames:
+                    actual_files.add(os.path.relpath(os.path.join(dirpath, fn), REPO_ROOT))
+
+    untracked = sorted(actual_files - set(expected.keys()))
+    missing = sorted(set(expected.keys()) - actual_files)
+    assert not untracked, f"Vendored files missing from VENDOR_CHECKSUMS.sha256: {untracked}"
+    assert not missing, f"Files listed in VENDOR_CHECKSUMS.sha256 not found on disk: {missing}"
+
+    for rel, want in expected.items():
+        got = hashlib.sha256(open(os.path.join(REPO_ROOT, rel), "rb").read()).hexdigest()
+        assert got == want, f"SHA-256 mismatch for {rel}: expected {want}, got {got}"
+
+    print(f"✓ Vendor SHA-256 checksums verified ({len(expected)} vendored files intact).")
 
 
 def resolve_local_target(public_dir, page_rel_dir, url, base_path):
@@ -164,6 +203,14 @@ def verify_build(public_dir, base_url, taxonomies_enabled):
             resolve_local_target(public_dir, page_rel_dir, href, base_path)
             checked_links += 1
 
+        for kind, url, integrity in parser.sri_resources:
+            assert not url.startswith(("http://", "https://", "//")), (
+                f"External third-party {kind} URL forbidden (must be vendored): {url} in {rel_html}"
+            )
+            assert integrity.startswith("sha384-"), (
+                f"Missing sha384 SRI integrity on {kind} {url} in {rel_html} (got {integrity!r})"
+            )
+
         if not taxonomies_enabled and rel_html.startswith("posts/"):
             tag_links = [h for h in parser.links if "/tags/" in h]
             assert not tag_links, f"Dead tag links emitted when taxonomies disabled in {rel_html}: {tag_links}"
@@ -207,6 +254,7 @@ def run_hugo(base_url, dest_dir, extra_config=None):
 
 def main():
     test_css_invariants()
+    test_vendor_checksums()
     with tempfile.TemporaryDirectory(prefix="monograph-static-test-") as tmp:
         # Matrix 1: Subpath deployment with taxonomies
         out_subpath = os.path.join(tmp, "subpath")

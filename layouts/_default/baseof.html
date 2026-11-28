@@ -37,7 +37,7 @@
 
   {{- partial "footer.html" . -}}
 
-  {{- $js := resources.Get "js/monograph.js" | minify | fingerprint -}}
+  {{- $js := resources.Get "js/monograph.js" | minify | fingerprint "sha384" -}}
   <script defer src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}"></script>
 
   {{- if .Store.Get "hasMermaid" -}}

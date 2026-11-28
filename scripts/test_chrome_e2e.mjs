@@ -35,6 +35,7 @@ const MIME_TYPES = {
   ".webp": "image/webp",
   ".wav": "audio/wav",
   ".mp4": "video/mp4",
+  ".woff2": "font/woff2",
   ".md": "text/markdown; charset=utf-8",
   ".txt": "text/plain; charset=utf-8",
   ".xml": "application/xml; charset=utf-8",
@@ -94,11 +95,25 @@ class CDP {
     this.id = 0;
     this.pending = new Map();
     this.pageErrors = [];
+    this.externalRequests = [];
+    this.failedRequests = [];
     ws.onmessage = (ev) => {
       const msg = JSON.parse(ev.data);
       if (msg.method === "Runtime.exceptionThrown") {
         const detail = msg.params?.exceptionDetails;
         this.pageErrors.push(detail?.exception?.description || detail?.text || "Unknown JS exception");
+      }
+      if (msg.method === "Network.requestWillBeSent") {
+        const reqUrl = msg.params?.request?.url || "";
+        if ((reqUrl.startsWith("http://") || reqUrl.startsWith("https://")) && !reqUrl.startsWith("http://127.0.0.1:")) {
+          this.externalRequests.push(reqUrl);
+        }
+      }
+      if (msg.method === "Network.responseReceived") {
+        const resp = msg.params?.response;
+        if (resp && resp.status >= 400 && !resp.url.endsWith("/favicon.ico")) {
+          this.failedRequests.push(`${resp.status} ${resp.url}`);
+        }
       }
       if (msg.id && this.pending.has(msg.id)) {
         const { resolve, reject } = this.pending.get(msg.id);
@@ -190,6 +205,7 @@ async function main() {
     const cdp = new CDP(ws);
     await cdp.send("Page.enable");
     await cdp.send("Runtime.enable");
+    await cdp.send("Network.enable");
     await cdp.send("Emulation.setScrollbarsHidden", { hidden: true });
 
     async function evalJS(expression) {
@@ -202,6 +218,7 @@ async function main() {
 
     async function visit(urlPath, width, height, mobile, waitMs = 1500) {
       cdp.pageErrors = [];
+      cdp.failedRequests = [];
       await cdp.send("Emulation.setEmulatedMedia", { media: "screen" });
       await cdp.send("Emulation.setDeviceMetricsOverride", {
         width,
@@ -212,6 +229,7 @@ async function main() {
       await cdp.send("Page.navigate", { url: BASE + urlPath });
       await sleep(waitMs);
       assert(cdp.pageErrors.length === 0, `Uncaught JS errors on ${urlPath}: ${cdp.pageErrors.join("; ")}`);
+      assert(cdp.failedRequests.length === 0, `HTTP >=400 local asset errors on ${urlPath}: ${cdp.failedRequests.join("; ")}`);
     }
 
     async function maybeSnap(filename) {
@@ -244,10 +262,16 @@ async function main() {
       for (const vp of viewports) {
         const theme = vp.label === "tablet" ? "dark" : "light";
         await visit(`${route.path}?theme=${theme}`, vp.w, vp.h, vp.mobile, route.hasMermaid ? 2200 : 900);
-        const m = await evalJS(`(() => {
+        const m = await evalJS(`(async () => {
           const doc = document.documentElement;
           const bodyCs = getComputedStyle(document.body);
           const imgs = Array.from(document.querySelectorAll("img"));
+          for (const img of imgs) {
+            if (!img.complete) {
+              img.loading = "eager";
+              await new Promise(res => { img.onload = res; img.onerror = res; setTimeout(res, 1500); });
+            }
+          }
           const brokenImgs = imgs.filter(i => !i.complete || i.naturalWidth === 0).map(i => i.src);
           const mermaids = Array.from(document.querySelectorAll(".mermaid-frame")).map(f => {
             const svg = f.querySelector("svg");
@@ -447,6 +471,9 @@ async function main() {
     const btnHover = await evalJS(`(() => { const cs = getComputedStyle(document.getElementById("theme-toggle")); return { c: cs.color, b: cs.borderColor }; })()`);
     assert(btnBefore.c !== btnHover.c || btnBefore.b !== btnHover.b, `Theme toggle had no hover change: ${JSON.stringify(btnBefore)} -> ${JSON.stringify(btnHover)}`);
     console.log(`✓ Real mouse-hover E2E verified (link hover contrast ${linkHoverContrast.toFixed(1)}:1, heading anchor 0→${anchorHover}, button hover state).`);
+
+    assert(cdp.externalRequests.length === 0, `Third-party network requests detected (must be 100% vendored): ${cdp.externalRequests.join(", ")}`);
+    console.log("✓ Zero third-party network requests verified across entire E2E session (100% self-hosted).");
 
     console.log("ALL TIER 2 CHROME VISUAL & E2E TESTS PASSED.");
   } finally {

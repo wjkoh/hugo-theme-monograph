@@ -1,36 +1,55 @@
-<script type="module">
-  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.12.2/dist/mermaid.esm.min.mjs";
+{{- $mermaidJs := resources.Get "vendor/mermaid/mermaid.min.js" | fingerprint "sha384" -}}
+<script defer src="{{ $mermaidJs.RelPermalink }}" integrity="{{ $mermaidJs.Data.Integrity }}"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    if (typeof window.mermaid === "undefined") return;
 
-  function resolveMermaidTheme() {
-    var attr = document.documentElement.getAttribute("data-theme");
-    if (attr === "dark") return "dark";
-    if (attr === "light") return "neutral";
-    return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches
-      ? "dark"
-      : "neutral";
-  }
-
-  async function renderAll(forcedTheme) {
-    mermaid.initialize({
-      startOnLoad: false,
-      theme: forcedTheme || resolveMermaidTheme(),
-      fontFamily: "Inter, -apple-system, BlinkMacSystemFont, sans-serif",
-      securityLevel: "strict"
-    });
-    var frames = document.querySelectorAll(".mermaid-frame");
-    for (var i = 0; i < frames.length; i++) {
-      var frame = frames[i];
-      var src = frame.getAttribute("data-mermaid-source");
-      if (!src) continue;
-      frame.innerHTML = "";
-      var pre = document.createElement("pre");
-      pre.className = "mermaid";
-      pre.textContent = src;
-      frame.appendChild(pre);
+    function resolveMermaidTheme() {
+      var attr = document.documentElement.getAttribute("data-theme");
+      if (attr === "dark") return "dark";
+      if (attr === "light") return "neutral";
+      return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches
+        ? "dark"
+        : "neutral";
     }
-    await mermaid.run({ querySelector: ".mermaid" });
-  }
 
-  renderAll();
-  window.addEventListener("monograph:theme-change", function () { renderAll(); });
+    var isRendering = false;
+    var needsRerender = false;
+
+    async function renderAll(forcedTheme) {
+      if (isRendering) {
+        needsRerender = true;
+        return;
+      }
+      isRendering = true;
+      try {
+        do {
+          needsRerender = false;
+          window.mermaid.initialize({
+            startOnLoad: false,
+            theme: forcedTheme || resolveMermaidTheme(),
+            fontFamily: "Inter, -apple-system, BlinkMacSystemFont, sans-serif",
+            securityLevel: "strict"
+          });
+          var frames = document.querySelectorAll(".mermaid-frame");
+          for (var i = 0; i < frames.length; i++) {
+            var frame = frames[i];
+            var src = frame.getAttribute("data-mermaid-source");
+            if (!src) continue;
+            frame.innerHTML = "";
+            var pre = document.createElement("pre");
+            pre.className = "mermaid";
+            pre.textContent = src;
+            frame.appendChild(pre);
+          }
+          await window.mermaid.run({ querySelector: ".mermaid" });
+        } while (needsRerender);
+      } finally {
+        isRendering = false;
+      }
+    }
+
+    renderAll();
+    window.addEventListener("monograph:theme-change", function () { renderAll(); });
+  });
 </script>

@@ -1,6 +1,9 @@
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.21/dist/katex.min.css" crossorigin="anonymous">
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.21/dist/katex.min.js" crossorigin="anonymous"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.21/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+{{- $katexCss := resources.Get "vendor/katex/katex.min.css" | fingerprint "sha384" -}}
+{{- $katexJs := resources.Get "vendor/katex/katex.min.js" | fingerprint "sha384" -}}
+{{- $autoRenderJs := resources.Get "vendor/katex/auto-render.min.js" | fingerprint "sha384" -}}
+<link rel="stylesheet" href="{{ $katexCss.RelPermalink }}" integrity="{{ $katexCss.Data.Integrity }}">
+<script defer src="{{ $katexJs.RelPermalink }}" integrity="{{ $katexJs.Data.Integrity }}"></script>
+<script defer src="{{ $autoRenderJs.RelPermalink }}" integrity="{{ $autoRenderJs.Data.Integrity }}"></script>
 <script>
   document.addEventListener("DOMContentLoaded", function () {
     if (typeof renderMathInElement === "function") {
