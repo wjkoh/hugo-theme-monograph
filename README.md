@@ -6,7 +6,7 @@ A standards-first Hugo theme built from scratch for long-form technical essays, 
 
 - **Live Demo:** https://wjkoh.com/hugo-theme-monograph/
 - **Production Site:** https://wjkoh.com/
-- **Latest Release:** [`v0.2.0`](https://github.com/wjkoh/hugo-theme-monograph/releases/tag/v0.2.0)
+- **Latest Release:** [`v0.2.1`](https://github.com/wjkoh/hugo-theme-monograph/releases/tag/v0.2.1)
 - **Design Document:** [DESIGN.md](https://github.com/wjkoh/hugo-theme-monograph/blob/main/DESIGN.md)
 - **License:** [MIT](https://github.com/wjkoh/hugo-theme-monograph/blob/main/LICENSE)
 
@@ -44,7 +44,7 @@ A standards-first Hugo theme built from scratch for long-form technical essays, 
 - **GitHub Light & Dark Syntax Highlighting:** Uses Hugo Chroma (`noClasses = false`) with CSS `light-dark()` colors across all token classes, paired with a language header bar and one-click copy button.
 - **Native GitHub Alerts:** Supports `> [!NOTE]`, `> [!TIP]`, `> [!IMPORTANT]`, `> [!WARNING]`, and `> [!CAUTION]` via Hugo's built-in `render-blockquote.html` hook.
 - **First-Class US Letter Print Stylesheet:** Forces crisp light paper ink even when printing from OS dark mode, wraps long code lines cleanly so nothing clips off paper, repeats table headers across page breaks, auto-expands folded `<details>` disclosures and audio transcripts, and hides screen-only chrome.
-- **Profile + Blog Homepage, Yearly Archive & Privacy Primitives:** Supports responsive portrait heroes (`homeAvatar`), Markdown `content/_index.md` bios, capped `homePostLimit` feeds with `All N posts →` links, year-grouped `/posts/` archives (`archiveLayout = "yearly"`) with instant `/` keyboard filtering, per-article `lang` attributes (activating `:lang(ko)` rules), `showTags = false`, and native `.Params.noindex` / `.Params.unlisted` filtering across `<meta name="robots">`, breadcrumbs, `sitemap.xml`, feeds, and `llms*.txt`.
+- **Profile + Blog Homepage, Yearly Archive & Privacy Primitives:** Supports responsive portrait heroes (`homeAvatar`), Markdown `content/_index.md` bios, capped `homePostLimit` feeds with `All N posts →` links, year-grouped `/posts/` archives (`archiveLayout = "yearly"`) with instant `/` keyboard filtering, per-article `contentLang` attributes (activating `:lang(ko)` rules), `showTags = false`, and native `.Params.noindex` / `.Params.unlisted` filtering across `<meta name="robots">`, breadcrumbs, `sitemap.xml`, feeds, and `llms*.txt`.
 - **Automatic Hugo-Native OG Cards & Native `<dialog>` Lightbox:** Generates warm-paper 1200×630 PNG social cards at build time via `images.Text` (`autoOG = true`, zero external tools) whenever a post lacks a custom `og-image.png`, and pairs figures and Mermaid SVGs with a zero-dependency `<dialog>` click-to-zoom lightbox with focus restoration.
 - **Automatic OpenTimestamps Provenance & i18n:** Detects any `*.ots` proof file bundled beside an article, extracts its Bitcoin-anchored `SHA-256` digest directly from the OpenTimestamps v1 binary header at build time, displays a downloadable verification badge inside the citation box (with full 64-character hash on printed paper), and routes UI strings through `i18n/en.toml`.
 - **AI-Agent Native Publishing:** Generates raw Markdown twins (`index.md`) beside every HTML article with `<link rel="alternate" type="text/markdown">`, site-wide `/llms.txt` and `/llms-full.txt`, Schema.org `BlogPosting` + `Person` `sameAs` JSON-LD, and AI-fetcher-friendly `robots.txt`.
@@ -74,7 +74,7 @@ Install Monograph as a **Hugo Module** (recommended):
 
 ```bash
 hugo mod init github.com/yourname/your-site
-hugo mod get github.com/wjkoh/hugo-theme-monograph@v0.2.0
+hugo mod get github.com/wjkoh/hugo-theme-monograph@v0.2.1
 ```
 
 ```toml

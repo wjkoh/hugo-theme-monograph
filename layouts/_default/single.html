@@ -1,5 +1,5 @@
 {{ define "main" }}
-<article class="monograph-grid"{{ with .Params.lang }} lang="{{ . }}"{{ end }}>
+<article class="monograph-grid"{{ with .Params.contentLang }} lang="{{ . }}"{{ end }}>
   <header class="article-header">
     {{- if and (ne .Section "") (not .Params.unlisted) }}
     <nav aria-label="Breadcrumb">
