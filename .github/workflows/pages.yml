@@ -23,8 +23,8 @@ jobs:
   build:
     runs-on: ubuntu-latest
     env:
-      HUGO_VERSION: 0.145.0
-      HUGO_SHA256: f734be717676acdc4f59d7c348e5e45188778f8c4a14022e102b4c3216971658
+      HUGO_VERSION: 0.170.1
+      HUGO_SHA256: df49c8227fd5e97580d1b017850e03895f730e07cb65f9f7599d4e14331d33b4
     steps:
       - name: Install Hugo Extended (SHA-256 verified)
         run: |
