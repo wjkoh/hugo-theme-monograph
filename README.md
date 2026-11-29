@@ -4,37 +4,36 @@ Created: Saturday, November 28, 2026, 2:18 PM PST
 
 A standards-first Hugo theme built from scratch for long-form technical essays, wide quantitative tables, syntax-highlighted code blocks, KaTeX math, Mermaid diagrams, US Letter printouts, and AI-agent ingestion.
 
-- **Live Demo:** https://wjkoh.com/hugo-theme-monograph/
-- **Production Site:** https://wjkoh.com/
-- **Latest Release:** [`v0.1.2`](https://github.com/wjkoh/hugo-theme-monograph/releases/tag/v0.1.2)
-- **Design Document:** [DESIGN.md](DESIGN.md)
-- **License:** [MIT](LICENSE)
+- **Live Demo & Production Site:** https://wjkoh.com/
+- **Latest Release:** [`v0.1.3`](https://github.com/wjkoh/hugo-theme-monograph/releases/tag/v0.1.3)
+- **Design Document:** [DESIGN.md](https://github.com/wjkoh/hugo-theme-monograph/blob/main/DESIGN.md)
+- **License:** [MIT](https://github.com/wjkoh/hugo-theme-monograph/blob/main/LICENSE)
 
 ## Screenshots
 
 ### Editorial Homepage (Desktop Light)
 
-![Monograph desktop homepage in light mode](docs/screenshots/desktop-home-light.png)
+![Monograph desktop homepage in light mode](https://raw.githubusercontent.com/wjkoh/hugo-theme-monograph/main/docs/screenshots/desktop-home-light.png)
 
 ### Breakout Quantitative & Prose Tables (Desktop Light)
 
-![Breakout numeric and prose comparison tables with KaTeX math](docs/screenshots/desktop-tables-math-light.png)
+![Breakout numeric and prose comparison tables with KaTeX math](https://raw.githubusercontent.com/wjkoh/hugo-theme-monograph/main/docs/screenshots/desktop-tables-math-light.png)
 
 ### GitHub Dark Syntax Highlighting & Mermaid Diagrams (Desktop Dark)
 
 | Syntax Highlighting & Copy Frame | Dark-Aware Mermaid Architecture & Sequence Diagrams |
 |---|---|
-| ![Go syntax highlighting in dark mode](docs/screenshots/desktop-code-dark.png) | ![Mermaid flowchart and sequence diagram in dark mode](docs/screenshots/desktop-mermaid-dark.png) |
+| ![Go syntax highlighting in dark mode](https://raw.githubusercontent.com/wjkoh/hugo-theme-monograph/main/docs/screenshots/desktop-code-dark.png) | ![Mermaid flowchart and sequence diagram in dark mode](https://raw.githubusercontent.com/wjkoh/hugo-theme-monograph/main/docs/screenshots/desktop-mermaid-dark.png) |
 
 ### Mobile (`390px`) & US Letter Print PDF (Printed from Dark Mode)
 
 | Mobile Light (Homepage) | Mobile Dark (GitHub Alerts) | US Letter Print PDF |
 |---|---|---|
-| ![Mobile homepage in light mode](docs/screenshots/mobile-light.png) | ![Mobile GitHub-style alert callouts in dark mode](docs/screenshots/mobile-callouts-dark.png) | ![US Letter printed page forced to crisp light paper](docs/screenshots/print-us-letter.png) |
+| ![Mobile homepage in light mode](https://raw.githubusercontent.com/wjkoh/hugo-theme-monograph/main/docs/screenshots/mobile-light.png) | ![Mobile GitHub-style alert callouts in dark mode](https://raw.githubusercontent.com/wjkoh/hugo-theme-monograph/main/docs/screenshots/mobile-callouts-dark.png) | ![US Letter printed page forced to crisp light paper](https://raw.githubusercontent.com/wjkoh/hugo-theme-monograph/main/docs/screenshots/print-us-letter.png) |
 
 ### Plain Audio & Synchronized WebVTT Subtitles (Desktop Light)
 
-![Plain HTML5 audio player and spoken narration with synchronized WebVTT subtitles and clickable transcript](docs/screenshots/desktop-audio-subtitles-light.png)
+![Plain HTML5 audio player and spoken narration with synchronized WebVTT subtitles and clickable transcript](https://raw.githubusercontent.com/wjkoh/hugo-theme-monograph/main/docs/screenshots/desktop-audio-subtitles-light.png)
 
 ## Key Features
 
@@ -47,7 +46,7 @@ A standards-first Hugo theme built from scratch for long-form technical essays, 
 - **Profile + Blog Homepage & Privacy Primitives:** Supports responsive portrait heroes (`homeAvatar`), Markdown `content/_index.md` bios, capped `homePostLimit` feeds with `All N posts →` archive links, `showTags = false`, and native `.Params.noindex` / `.Params.unlisted` filtering across `<meta name="robots">`, `sitemap.xml`, feeds, and `llms*.txt`.
 - **Automatic OpenTimestamps Provenance:** Detects any `*.ots` proof file bundled beside an article, extracts its Bitcoin-anchored `SHA-256` digest directly from the OpenTimestamps v1 binary header at build time, and displays a downloadable verification badge inside the citation box (with full 64-character hash on printed paper).
 - **AI-Agent Native Publishing:** Generates raw Markdown twins (`index.md`) beside every HTML article with `<link rel="alternate" type="text/markdown">`, site-wide `/llms.txt` and `/llms-full.txt`, Schema.org `BlogPosting` JSON-LD, and AI-fetcher-friendly `robots.txt`.
-- **100% Self-Hosted, Zero External CDNs:** KaTeX `0.16.21`, Mermaid `11.12.2`, and Latin variable `.woff2` fonts (`Literata`, `Inter`, `JetBrains Mono`) are vendored locally, verified against [`VENDOR_CHECKSUMS.sha256`](VENDOR_CHECKSUMS.sha256), and served via Hugo Pipes with `sha384` Subresource Integrity (`integrity="sha384-..."`).
+- **100% Self-Hosted, Zero External CDNs:** KaTeX `0.16.21`, Mermaid `11.12.2`, and Latin variable `.woff2` fonts (`Literata`, `Inter`, `JetBrains Mono`) are vendored locally, verified against [`VENDOR_CHECKSUMS.sha256`](https://github.com/wjkoh/hugo-theme-monograph/blob/main/VENDOR_CHECKSUMS.sha256), and served via Hugo Pipes with `sha384` Subresource Integrity (`integrity="sha384-..."`).
 - **Opt-In Math & Diagrams:** KaTeX loads only on pages setting `math: true` (using `\(...\)` inline and `$$...$$` display so currency `$100` never collides), and Mermaid loads only on pages containing `mermaid` fences.
 
 ## Quick Start
@@ -73,7 +72,7 @@ Install Monograph as a **Hugo Module** (recommended):
 
 ```bash
 hugo mod init github.com/yourname/your-site
-hugo mod get github.com/wjkoh/hugo-theme-monograph@v0.1.2
+hugo mod get github.com/wjkoh/hugo-theme-monograph@v0.1.3
 ```
 
 ```toml
@@ -127,7 +126,7 @@ enableRobotsTXT = true
         inline = [['\(', '\)']]
 ```
 
-See [`exampleSite/hugo.toml`](exampleSite/hugo.toml) for the complete reference configuration.
+See [`exampleSite/hugo.toml`](https://github.com/wjkoh/hugo-theme-monograph/blob/main/exampleSite/hugo.toml) for the complete reference configuration.
 
 ### Extension Hooks
 

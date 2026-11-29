@@ -1,13 +1,13 @@
 name = "Monograph"
 license = "MIT"
 licenselink = "https://github.com/wjkoh/hugo-theme-monograph/blob/main/LICENSE"
-description = "A standards-first Hugo editorial theme with CSS Grid breakout tracks, light/dark syntax highlighting, numeric and prose tables, KaTeX math, Mermaid diagrams, and AI-native Markdown outputs."
+description = "A standards-first Hugo editorial theme with CSS Grid breakout tracks, light/dark syntax highlighting, numeric and prose tables, KaTeX math, Mermaid diagrams, WebVTT audio narration, OpenTimestamps provenance, and AI-native Markdown outputs."
 homepage = "https://github.com/wjkoh/hugo-theme-monograph"
-demosite = "https://wjkoh.com/hugo-theme-monograph/"
-tags = ["blog", "minimal", "editorial", "technical", "responsive", "dark-mode", "katex", "mermaid", "typography"]
-features = ["css-grid-breakout", "light-dark-mode", "github-alerts", "syntax-highlighting", "katex", "mermaid", "llms-txt", "print-stylesheet"]
+demosite = "https://wjkoh.com/"
+tags = ["blog", "minimal", "editorial", "technical", "responsive", "dark-mode", "katex", "mermaid", "typography", "academic"]
+features = ["css-grid-breakout", "light-dark-mode", "github-alerts", "syntax-highlighting", "katex", "mermaid", "audio-subtitles", "opentimestamps", "llms-txt", "print-stylesheet"]
 min_version = "0.134.0"
 
 [author]
   name = "wjkoh"
-  homepage = "https://github.com/wjkoh"
+  homepage = "https://wjkoh.com/"
