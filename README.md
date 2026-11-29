@@ -30,6 +30,10 @@ A standards-first Hugo theme built from scratch for long-form technical essays, 
 |---|---|---|
 | ![Mobile homepage in light mode](docs/screenshots/mobile-light.png) | ![Mobile GitHub-style alert callouts in dark mode](docs/screenshots/mobile-callouts-dark.png) | ![US Letter printed page forced to crisp light paper](docs/screenshots/print-us-letter.png) |
 
+### Plain Audio & Synchronized WebVTT Subtitles (Desktop Light)
+
+![Plain HTML5 audio player and spoken narration with synchronized WebVTT subtitles and clickable transcript](docs/screenshots/desktop-audio-subtitles-light.png)
+
 ## Key Features
 
 - **Pure Standard Modern CSS (`@layer`):** Zero Tailwind, zero Sass, zero external CSS frameworks, and zero `!important` cascade battles. Modular layers (`reset`, `tokens`, `base`, `layout`, `prose`, `components`, `syntax`, `print`) bundled via Hugo Pipes.
@@ -80,14 +84,6 @@ Or add it as a Git submodule:
 git submodule add https://github.com/wjkoh/hugo-theme-monograph.git themes/hugo-theme-monograph
 ```
 
-### Extension Hooks
-
-Override any of these empty partials in your site's `layouts/partials/` directory without forking theme templates:
-
-- `extend_head.html` — custom `<head>` tags or analytics
-- `extend_article_footer.html` — per-article widgets (e.g., OpenTimestamps badges, comments)
-- `extend_footer.html` — extra site footer links or notices
-
 Then configure `hugo.toml`:
 
 ```toml
@@ -128,6 +124,14 @@ enableRobotsTXT = true
 ```
 
 See [`exampleSite/hugo.toml`](exampleSite/hugo.toml) for the complete reference configuration.
+
+### Extension Hooks
+
+Override any of these empty partials in your site's `layouts/partials/` directory without forking theme templates:
+
+- `extend_head.html` — custom `<head>` tags or analytics
+- `extend_article_footer.html` — per-article widgets (e.g., OpenTimestamps badges, comments)
+- `extend_footer.html` — extra site footer links or notices
 
 ## Figure & Image Fragments
 
