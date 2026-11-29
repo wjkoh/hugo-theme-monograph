@@ -7,7 +7,13 @@
     {{- end }}
   </header>
 
-  {{- $listPages := cond (eq .Kind "section") .RegularPagesRecursive .Pages -}}
+  {{- $rawPages := cond (eq .Kind "section") .RegularPagesRecursive .Pages -}}
+  {{- $listPages := slice -}}
+  {{- range $rawPages -}}
+    {{- if not (or .Params.unlisted .Params.noindex) -}}
+      {{- $listPages = $listPages | append . -}}
+    {{- end -}}
+  {{- end -}}
   {{- $paginator := .Paginate $listPages -}}
   <ol class="post-list">
     {{- range $paginator.Pages }}
@@ -17,8 +23,10 @@
         <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "Jan 2, 2006" }}</time>
         {{- end }}
         <span>{{ .ReadingTime }} min read</span>
-        {{- with .Params.tags }}
-        <span>{{ delimit (first 3 .) ", " }}</span>
+        {{- if ne site.Params.showTags false }}
+          {{- with .Params.tags }}
+          <span>{{ delimit (first 3 .) ", " }}</span>
+          {{- end }}
         {{- end }}
       </div>
       <h2 class="post-card-title"><a href="{{ .RelPermalink }}">{{ .Title }}</a></h2>

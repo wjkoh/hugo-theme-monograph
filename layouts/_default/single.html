@@ -16,7 +16,7 @@
     <h1 class="article-title">{{ .Title }}</h1>
 
     {{- with .Params.summary }}
-    <p class="article-deck">{{ . }}</p>
+    <p class="article-deck">{{ . | markdownify }}</p>
     {{- end }}
 
     <div class="article-meta">
@@ -50,11 +50,15 @@
     {{ .Content }}
   </div>
 
-  {{- if or .Params.tags (and (eq .Section (site.Params.mainSection | default "posts")) (ne .Params.citation false)) .PrevInSection .NextInSection }}
+  {{- $isPrivate := or .Params.unlisted .Params.noindex -}}
+  {{- $showTags := and (ne site.Params.showTags false) .Params.tags -}}
+  {{- $showCitation := and (eq .Section (site.Params.mainSection | default "posts")) (ne .Params.citation false) (not $isPrivate) -}}
+  {{- $showNav := and (not $isPrivate) (not .Params.hidePagination) (or .PrevInSection .NextInSection) -}}
+  {{- if or $showTags $showCitation $showNav }}
   <footer class="article-footer">
-    {{- with .Params.tags }}
+    {{- if $showTags }}
     <ul class="tag-list" aria-label="Tags">
-      {{- range . }}
+      {{- range .Params.tags }}
       {{- $tag := . -}}
       {{- with site.GetPage (printf "/tags/%s" ($tag | urlize)) }}
       <li><a class="tag-pill" href="{{ .RelPermalink }}">#{{ $tag }}</a></li>
@@ -65,13 +69,13 @@
     </ul>
     {{- end }}
 
-    {{- if and (eq .Section (site.Params.mainSection | default "posts")) (ne .Params.citation false) }}
+    {{- if $showCitation }}
       {{- partial "citation.html" . -}}
     {{- end }}
 
     {{- partial "extend_article_footer.html" . -}}
 
-    {{- if or .PrevInSection .NextInSection }}
+    {{- if $showNav }}
     <nav class="post-nav" aria-label="Post navigation">
       {{- with .PrevInSection }}
       <a class="post-nav-item" href="{{ .RelPermalink }}">

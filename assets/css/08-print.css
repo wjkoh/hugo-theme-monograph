@@ -66,6 +66,7 @@
     .tag-list,
     .post-nav,
     .article-footer:not(:has(.citation-box)),
+    .home-all-posts,
     .pagination,
     .site-footer,
     .theme-toggle,

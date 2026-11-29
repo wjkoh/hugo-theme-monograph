@@ -1,3 +1,6 @@
+{{- if .Params.noindex }}
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
+{{- end }}
 {{- $desc := .Params.summary | default .Params.description | default site.Params.description | default site.Title -}}
 <meta name="description" content="{{ $desc | plainify }}">
 <link rel="canonical" href="{{ .Permalink }}">
@@ -35,7 +38,11 @@
       {{- if or (strings.HasPrefix . "http://") (strings.HasPrefix . "https://") -}}
         {{- $ogImage = . -}}
       {{- else -}}
-        {{- $ogImage = strings.TrimPrefix "/" . | absURL -}}
+        {{- with resources.Get (strings.TrimPrefix "/" .) -}}
+          {{- $ogImage = .Permalink -}}
+        {{- else -}}
+          {{- $ogImage = strings.TrimPrefix "/" . | absURL -}}
+        {{- end -}}
       {{- end -}}
     {{- end -}}
   {{- end -}}

@@ -573,6 +573,7 @@ def verify_build(public_dir, base_url, taxonomies_enabled=True, full_outputs=Tru
 
         assert content.lstrip().lower().startswith("<!doctype html>"), f"{rel_html} missing <!doctype html>"
         assert "Jan 1, 0001" not in content and "0001, January 1" not in content, f"Zero-date leaked in {rel_html}"
+        assert not re.search(r"</a>\r?\n[.,;:!?)]", content), f"Stray newline/space after </a> before punctuation in {rel_html}"
 
         parser = StrictHTMLValidator(rel_html)
         parser.feed(content)

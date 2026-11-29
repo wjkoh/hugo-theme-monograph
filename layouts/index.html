@@ -1,35 +1,85 @@
 {{ define "main" }}
+{{- $section := site.Params.mainSection | default "posts" -}}
+{{- $rawPages := where site.RegularPages "Section" $section -}}
+{{- $pages := slice -}}
+{{- range $rawPages -}}
+  {{- if not (or .Params.unlisted .Params.noindex) -}}
+    {{- $pages = $pages | append . -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $hasLimit := isset site.Params "homepostlimit" -}}
+{{- $postLimit := cond $hasLimit (int site.Params.homePostLimit) -1 -}}
+{{- $paginator := false -}}
+{{- $isFirstPage := true -}}
+{{- if not $hasLimit -}}
+  {{- $paginator = .Paginate $pages -}}
+  {{- $isFirstPage = eq $paginator.PageNumber 1 -}}
+{{- end -}}
+
+{{- $avatarSrc := "" -}}
+{{- with site.Params.homeAvatar -}}
+  {{- if or (strings.HasPrefix . "http://") (strings.HasPrefix . "https://") -}}
+    {{- $avatarSrc = . -}}
+  {{- else -}}
+    {{- with resources.Get (strings.TrimPrefix "/" .) -}}
+      {{- $avatarSrc = .RelPermalink -}}
+    {{- else -}}
+      {{- $avatarSrc = strings.TrimPrefix "/" . | relURL -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
 <div class="monograph-grid">
-  <section class="home-hero">
-    <h1>{{ site.Params.homeHeadline | default site.Title }}</h1>
-    {{- with site.Params.homeIntro }}
-    <p class="home-hero-bio">{{ . }}</p>
-    {{- end }}
-    {{- with site.Params.social }}
-    <ul class="social-links" aria-label="Social links">
-      {{- range . }}
-      {{- $isExt := or (strings.HasPrefix .url "http://") (strings.HasPrefix .url "https://") -}}
-      <li><a href="{{ if $isExt }}{{ .url }}{{ else }}{{ strings.TrimPrefix "/" .url | relURL }}{{ end }}"{{ if $isExt }} rel="me noopener"{{ end }}>{{ .name }}</a></li>
+  <section class="home-hero{{ if $avatarSrc }} has-avatar{{ end }}">
+    <div class="home-hero-text">
+      <h1>{{ site.Params.homeHeadline | default site.Title }}</h1>
+      {{- with site.Params.homeIntro }}
+      <p class="home-hero-bio">{{ . | markdownify }}</p>
       {{- end }}
-    </ul>
+      {{- with site.Params.social }}
+      <ul class="social-links" aria-label="Social links">
+        {{- range . }}
+        {{- $isExt := or (strings.HasPrefix .url "http://") (strings.HasPrefix .url "https://") -}}
+        <li><a href="{{ if $isExt }}{{ .url }}{{ else }}{{ strings.TrimPrefix "/" .url | relURL }}{{ end }}"{{ if $isExt }} rel="me noopener"{{ end }}>{{ .name }}</a></li>
+        {{- end }}
+      </ul>
+      {{- end }}
+    </div>
+    {{- if $avatarSrc }}
+    <div class="home-hero-avatar">
+      <img src="{{ $avatarSrc }}" alt="{{ site.Params.author | default site.Title }}" loading="eager" decoding="async">
+    </div>
     {{- end }}
   </section>
 
-  {{- $section := site.Params.mainSection | default "posts" -}}
-  {{- $pages := where site.RegularPages "Section" $section -}}
+  {{- if and $isFirstPage .Content }}
+  <div class="prose home-content">
+    {{ .Content }}
+  </div>
+  {{- end }}
+
+  {{- if ne $postLimit 0 }}
+  {{- $displayPages := $pages -}}
+  {{- if $hasLimit -}}
+    {{- $displayPages = first $postLimit $pages -}}
+  {{- else -}}
+    {{- $displayPages = $paginator.Pages -}}
+  {{- end -}}
   <section aria-labelledby="latest-heading">
     <h2 id="latest-heading" class="section-kicker">{{ site.Params.homeCollectionTitle | default "Latest Writing" }}</h2>
-    {{- $paginator := .Paginate $pages -}}
     <ol class="post-list">
-      {{- range $paginator.Pages }}
+      {{- range $displayPages }}
       <li class="post-card">
         <div class="post-card-meta">
           {{- if not .Date.IsZero }}
           <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "Jan 2, 2006" }}</time>
           {{- end }}
           <span>{{ .ReadingTime }} min read</span>
-          {{- with .Params.tags }}
-          <span>{{ delimit (first 3 .) ", " }}</span>
+          {{- if ne site.Params.showTags false }}
+            {{- with .Params.tags }}
+            <span>{{ delimit (first 3 .) ", " }}</span>
+            {{- end }}
           {{- end }}
         </div>
         <h3 class="post-card-title"><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
@@ -40,7 +90,11 @@
       {{- end }}
     </ol>
 
-    {{- if gt $paginator.TotalPages 1 }}
+    {{- if and $hasLimit (gt (len $pages) $postLimit) }}
+    <nav class="home-all-posts" aria-label="Archive">
+      <a class="pagination-link" href="{{ (printf "%s/" $section) | relURL }}">All {{ len $pages }} posts →</a>
+    </nav>
+    {{- else if and (not $hasLimit) (gt $paginator.TotalPages 1) }}
     <nav class="pagination" aria-label="Pagination">
       <div>
         {{- if $paginator.HasPrev }}
@@ -56,5 +110,6 @@
     </nav>
     {{- end }}
   </section>
+  {{- end }}
 </div>
 {{ end }}

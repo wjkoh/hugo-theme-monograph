@@ -5,6 +5,7 @@
 
 {{- $section := site.Params.mainSection | default "posts" -}}
 {{- range where site.RegularPages "Section" $section }}
+{{- if not (or .Params.unlisted .Params.noindex) }}
 
 ================================================================================
 TITLE: {{ .Title }}
@@ -21,4 +22,5 @@ TAGS: {{ delimit . ", " }}
 ================================================================================
 
 {{ .RawContent }}
+{{- end }}
 {{- end }}

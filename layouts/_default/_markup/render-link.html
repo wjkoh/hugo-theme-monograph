@@ -12,4 +12,11 @@
     {{- end -}}
   {{- end -}}
 {{- end -}}
-<a href="{{ $href | safeURL }}"{{ with .Title }} title="{{ . }}"{{ end }}{{ if $isExternal }} rel="noopener"{{ end }}>{{ .Text | safeHTML }}</a>
+{{- $inner := .Text -}}
+{{- if strings.Contains $inner "<figure" -}}
+  {{- $inner = replace $inner "<figure" "<span data-linked-figure=\"true\"" -}}
+  {{- $inner = replace $inner "</figure>" "</span>" -}}
+  {{- $inner = replace $inner "<figcaption>" "<span class=\"linked-figcaption\">" -}}
+  {{- $inner = replace $inner "</figcaption>" "</span>" -}}
+{{- end -}}
+<a href="{{ $href | safeURL }}"{{ with .Title }} title="{{ . }}"{{ end }}{{ if $isExternal }} rel="noopener"{{ end }}>{{ $inner | safeHTML }}</a>{{- "" -}}
