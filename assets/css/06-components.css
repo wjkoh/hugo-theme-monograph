@@ -67,7 +67,8 @@
 
   /* Tables (breakout track on desktop, touch-scroll on mobile) */
   .table-outer {
-    margin-block: 1.85rem;
+    margin-top: 1.65rem;
+    margin-bottom: 0;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
     border: 1px solid var(--border-subtle);
@@ -143,7 +144,8 @@
 
   /* Code Blocks (breakout track) */
   .code-frame {
-    margin-block: 1.9rem;
+    margin-top: 1.65rem;
+    margin-bottom: 0;
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-md);
     background: var(--bg-code);
@@ -214,7 +216,8 @@
 
   /* GitHub-Style Blockquote Alerts */
   .callout {
-    margin-block: 1.8rem;
+    margin-top: 1.5rem;
+    margin-bottom: 0;
     padding: 1.1rem 1.35rem;
     border-radius: var(--radius-md);
     border: 1px solid var(--border-subtle);
@@ -279,7 +282,8 @@
 
   /* Figures & Images */
   .prose figure {
-    margin-block: 2rem;
+    margin-top: 1.75rem;
+    margin-bottom: 0;
     margin-inline: 0;
     display: flex;
     flex-direction: column;
@@ -351,7 +355,8 @@
 
   /* Side-by-side 2-up image grid */
   .figure-grid {
-    margin-block: 2rem;
+    margin-top: 1.75rem;
+    margin-bottom: 0;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 1.25rem;
@@ -371,7 +376,8 @@
   /* HTML5 Audio & Video */
   .prose figure.media-frame,
   .media-frame {
-    margin-block: 1.75rem;
+    margin-top: 1.55rem;
+    margin-bottom: 0;
     padding: 0.9rem 1.05rem;
     background: var(--bg-surface);
     border: 1px solid var(--border-subtle);
@@ -538,7 +544,8 @@
 
   /* Disclosure (<details>) */
   .prose details:not(.toc-box) {
-    margin-block: 1.4rem;
+    margin-top: 1.35rem;
+    margin-bottom: 0;
     padding: 0.85rem 1.05rem;
     background: var(--bg-surface);
     border: 1px solid var(--border-subtle);
@@ -561,7 +568,8 @@
 
   /* Mermaid Diagram Frame (breakout track) */
   .mermaid-frame {
-    margin-block: 2rem;
+    margin-top: 1.75rem;
+    margin-bottom: 0;
     padding: 1.25rem;
     background: var(--bg-surface);
     border: 1px solid var(--border-subtle);
@@ -591,8 +599,16 @@
     overflow-x: auto;
     overflow-y: hidden;
     padding-block: 0.35rem;
-    margin-block: 1.5rem;
+    margin-top: 1.4rem;
+    margin-bottom: 0;
     -webkit-overflow-scrolling: touch;
+  }
+
+  /* Consistent breathing room after standalone prose components (no double-stacking in CSS Grid) */
+  .prose > :is(.table-outer, .code-frame, .callout, .mermaid-frame, .media-frame, .figure-grid, figure, details:not(.toc-box)) + p,
+  .prose > :is(.table-outer, .code-frame, .callout, .mermaid-frame, .media-frame, .figure-grid, figure, details:not(.toc-box)) + ul,
+  .prose > :is(.table-outer, .code-frame, .callout, .mermaid-frame, .media-frame, .figure-grid, figure, details:not(.toc-box)) + ol {
+    margin-top: 1.5rem;
   }
 
   /* Citation Box */

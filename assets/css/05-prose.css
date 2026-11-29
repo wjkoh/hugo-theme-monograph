@@ -1,4 +1,9 @@
 @layer prose {
+  /*
+   * Single-direction vertical rhythm (margin-top only on direct grid children):
+   * CSS Grid items do not collapse vertical margins, so setting margin-bottom: 0
+   * on direct prose blocks prevents additive double-gaps before headings and <hr>.
+   */
   :where(.prose p) {
     margin-block: 0;
   }
@@ -8,19 +13,15 @@
   }
 
   .prose > * + * {
-    margin-top: 1.35rem;
-  }
-
-  .prose :is(h2, h3, h4) + * {
-    margin-top: 0;
+    margin-top: 1.25rem;
   }
 
   .prose h2 {
     font-size: var(--text-h2);
     line-height: 1.24;
     letter-spacing: -0.02em;
-    margin-top: 3rem;
-    margin-bottom: 0.75rem;
+    margin-top: 2.5rem;
+    margin-bottom: 0;
     scroll-margin-top: 1.5rem;
   }
 
@@ -28,8 +29,8 @@
     font-size: var(--text-h3);
     line-height: 1.3;
     letter-spacing: -0.015em;
-    margin-top: 2.25rem;
-    margin-bottom: 0.55rem;
+    margin-top: 1.85rem;
+    margin-bottom: 0;
     scroll-margin-top: 1.5rem;
   }
 
@@ -38,8 +39,8 @@
     font-size: var(--text-h4);
     font-weight: 600;
     line-height: 1.35;
-    margin-top: 1.85rem;
-    margin-bottom: 0.45rem;
+    margin-top: 1.45rem;
+    margin-bottom: 0;
     scroll-margin-top: 1.5rem;
   }
 
@@ -70,7 +71,8 @@
 
   .prose ul,
   .prose ol {
-    margin-block: 1.1rem;
+    margin-top: 1rem;
+    margin-bottom: 0;
     padding-left: 1.55rem;
   }
 
@@ -102,7 +104,8 @@
 
   /* Blockquotes */
   .prose blockquote {
-    margin-block: 1.65rem;
+    margin-top: 1.5rem;
+    margin-bottom: 0;
     margin-inline: 0;
     padding: 0.25rem 0 0.25rem 1.25rem;
     border-left: 3px solid var(--border-strong);
@@ -147,7 +150,8 @@
 
   /* Definition lists */
   .prose dl {
-    margin-block: 1.65rem;
+    margin-top: 1.25rem;
+    margin-bottom: 0;
   }
 
   .prose dt {
@@ -172,7 +176,25 @@
     border: 0;
     height: 1px;
     background: var(--border-subtle);
-    margin-block: 2.5rem;
+    margin-top: 2rem;
+    margin-bottom: 0;
+  }
+
+  /* Adjacent-sibling proximity overrides (placed last so headings & <hr> always govern cleanly) */
+  .prose > :is(h2, h3, h4) + * {
+    margin-top: 0.65rem;
+  }
+
+  .prose > h2 + h3 {
+    margin-top: 0.85rem;
+  }
+
+  .prose > hr + * {
+    margin-top: 1.85rem;
+  }
+
+  .prose > blockquote + * {
+    margin-top: 1.5rem;
   }
 
   /* Footnotes */
