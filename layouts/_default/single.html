@@ -69,6 +69,8 @@
       {{- partial "citation.html" . -}}
     {{- end }}
 
+    {{- partial "extend_article_footer.html" . -}}
+
     {{- if or .PrevInSection .NextInSection }}
     <nav class="post-nav" aria-label="Post navigation">
       {{- with .PrevInSection }}

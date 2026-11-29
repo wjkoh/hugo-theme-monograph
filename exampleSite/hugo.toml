@@ -43,6 +43,7 @@ enableRobotsTXT = true
 [params]
   author = "Alice Smith"
   description = "Demo publication for Monograph, a standards-first Hugo theme built for long-form technical essays, wide tables, code, math, diagrams, print PDFs, and AI agents."
+  defaultImage = "/images/og-default.png"
   homeHeadline = "Monograph"
   homeIntro = "A standards-first Hugo theme designed for essays, wide quantitative tables, syntax-highlighted code, KaTeX math, Mermaid diagrams, crisp US Letter printing, and AI-agent Markdown twins."
   homeCollectionTitle = "Demo Essays & Format Tests"

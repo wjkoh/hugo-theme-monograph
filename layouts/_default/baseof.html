@@ -25,6 +25,7 @@
   {{- if or .Params.math site.Params.math -}}
     {{- partial "katex.html" . -}}
   {{- end -}}
+  {{- partial "extend_head.html" . -}}
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>

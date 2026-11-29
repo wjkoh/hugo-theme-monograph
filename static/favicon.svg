@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <style>
+    .bg { fill: #1a1916; }
+    .fg { fill: #fafaf7; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #eceae4; }
+      .fg { fill: #141413; }
+    }
+  </style>
+  <rect class="bg" width="64" height="64" rx="12"/>
+  <path class="fg" d="M16 47V17h7.2l8.8 18.4L40.8 17H48v30h-6V27.6L34.3 43.2h-4.6L22 27.6V47h-6z"/>
+</svg>

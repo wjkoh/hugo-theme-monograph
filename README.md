@@ -33,13 +33,13 @@ A standards-first Hugo theme built from scratch for long-form technical essays, 
 ## Key Features
 
 - **Pure Standard Modern CSS (`@layer`):** Zero Tailwind, zero Sass, zero external CSS frameworks, and zero `!important` cascade battles. Modular layers (`reset`, `tokens`, `base`, `layout`, `prose`, `components`, `syntax`, `print`) bundled via Hugo Pipes.
-- **Symmetric 5-Track CSS Grid Breakout:** Narrative prose stays at an ergonomic `720px` reading measure (`20px` desktop / `18px` mobile) while wide tables, code frames, long KaTeX display equations, Mermaid diagrams, and `#wide` figures automatically expand to `960px` on desktop and collapse cleanly with zero horizontal document overflow on mobile.
+- **Symmetric 5-Track CSS Grid Breakout:** Narrative prose stays at an ergonomic `690px` reading measure (`~66–72` characters per line in `Literata`, `19.5px` desktop / `18px` mobile) while wide tables, code frames, long KaTeX display equations, Mermaid diagrams, and `#wide` figures automatically expand to `960px` on desktop and collapse cleanly with zero horizontal document overflow on mobile.
 - **Readable Numeric and Prose Tables:** Right-aligned numeric columns (`---:`) render in monospace `tabular-nums` without mid-number wrapping, while prose comparison columns wrap naturally with top-aligned labels. Supports green row highlights via `<span class="row-highlight"></span>`.
 - **GitHub Light & Dark Syntax Highlighting:** Uses Hugo Chroma (`noClasses = false`) with CSS `light-dark()` colors across all token classes, paired with a language header bar and one-click copy button.
 - **Native GitHub Alerts:** Supports `> [!NOTE]`, `> [!TIP]`, `> [!IMPORTANT]`, `> [!WARNING]`, and `> [!CAUTION]` via Hugo's built-in `render-blockquote.html` hook.
 - **First-Class US Letter Print Stylesheet:** Forces crisp light paper ink even when printing from OS dark mode, wraps long code lines cleanly so nothing clips off paper, repeats table headers across page breaks, and hides screen-only chrome.
 - **AI-Agent Native Publishing:** Generates raw Markdown twins (`index.md`) beside every HTML article with `<link rel="alternate" type="text/markdown">`, site-wide `/llms.txt` and `/llms-full.txt`, Schema.org `BlogPosting` JSON-LD, and AI-fetcher-friendly `robots.txt`.
-- **100% Self-Hosted, Zero External CDNs:** KaTeX `0.16.21`, Mermaid `11.12.2`, and Latin variable `.woff2` fonts (`Newsreader`, `Inter`, `JetBrains Mono`) are vendored locally, verified against [`VENDOR_CHECKSUMS.sha256`](VENDOR_CHECKSUMS.sha256), and served via Hugo Pipes with `sha384` Subresource Integrity (`integrity="sha384-..."`).
+- **100% Self-Hosted, Zero External CDNs:** KaTeX `0.16.21`, Mermaid `11.12.2`, and Latin variable `.woff2` fonts (`Literata`, `Inter`, `JetBrains Mono`) are vendored locally, verified against [`VENDOR_CHECKSUMS.sha256`](VENDOR_CHECKSUMS.sha256), and served via Hugo Pipes with `sha384` Subresource Integrity (`integrity="sha384-..."`).
 - **Opt-In Math & Diagrams:** KaTeX loads only on pages setting `math: true` (using `\(...\)` inline and `$$...$$` display so currency `$100` never collides), and Mermaid loads only on pages containing `mermaid` fences.
 
 ## Quick Start
@@ -61,11 +61,32 @@ task dev
 
 ### Use in Your Own Hugo Site
 
-Add Monograph as a Git submodule:
+Install Monograph as a **Hugo Module** (recommended):
+
+```bash
+hugo mod init github.com/yourname/your-site
+hugo mod get github.com/wjkoh/hugo-theme-monograph@v0.1.0
+```
+
+```toml
+[module]
+  [[module.imports]]
+    path = "github.com/wjkoh/hugo-theme-monograph"
+```
+
+Or add it as a Git submodule:
 
 ```bash
 git submodule add https://github.com/wjkoh/hugo-theme-monograph.git themes/hugo-theme-monograph
 ```
+
+### Extension Hooks
+
+Override any of these empty partials in your site's `layouts/partials/` directory without forking theme templates:
+
+- `extend_head.html` — custom `<head>` tags or analytics
+- `extend_article_footer.html` — per-article widgets (e.g., OpenTimestamps badges, comments)
+- `extend_footer.html` — extra site footer links or notices
 
 Then configure `hugo.toml`:
 

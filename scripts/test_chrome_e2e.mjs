@@ -394,32 +394,53 @@ async function main() {
       const paraGap = ps.length >= 2 ? Math.round(ps[1].getBoundingClientRect().top - ps[0].getBoundingClientRect().bottom) : 0;
       const bodyPx = parseFloat(bodyCs.fontSize);
       const lineRatio = parseFloat(bodyCs.lineHeight) / bodyPx;
+      // Measure actual rendered characters on the first wrapped line of paragraph 1
+      let firstLineChars = 0;
+      if (ps.length > 0 && ps[0].firstChild && ps[0].firstChild.nodeType === 3) {
+        const txt = ps[0].firstChild.textContent;
+        const range = document.createRange();
+        range.setStart(ps[0].firstChild, 0);
+        range.setEnd(ps[0].firstChild, 1);
+        const top0 = range.getBoundingClientRect().top;
+        for (let i = 1; i <= txt.length; i++) {
+          range.setEnd(ps[0].firstChild, i);
+          if (range.getBoundingClientRect().height > parseFloat(bodyCs.lineHeight) * 1.45 || range.getClientRects().length > 1) {
+            firstLineChars = i - 1;
+            break;
+          }
+          firstLineChars = i;
+        }
+      }
       return {
         bodyPx,
         lineRatio,
+        firstLineChars,
         paraGap,
         metaPx: parseFloat(metaCs.fontSize),
         calloutPx: parseFloat(calloutCs.fontSize),
         footnotePx: parseFloat(footnoteCs.fontSize),
       };
     })()`);
-    assert(desktopType.bodyPx >= 19, `Desktop body text too small for low-x-height serif: ${desktopType.bodyPx}px`);
+    assert(desktopType.bodyPx >= 18.5, `Desktop body text too small: ${desktopType.bodyPx}px`);
     assert(desktopType.lineRatio >= 1.5 && desktopType.lineRatio <= 1.8, `Desktop line-height ratio out of range: ${desktopType.lineRatio}`);
+    assert(desktopType.firstLineChars >= 55 && desktopType.firstLineChars <= 80, `Desktop rendered line measure out of ergonomic 55-80 CPL range: ${desktopType.firstLineChars} chars`);
     assert(desktopType.paraGap >= 14, `Consecutive prose paragraphs lack vertical spacing (${desktopType.paraGap}px)`);
     assert(desktopType.metaPx >= 13.5, `Secondary metadata below 14px floor: ${desktopType.metaPx}px`);
-    assert(desktopType.calloutPx >= 17, `Callout body too small: ${desktopType.calloutPx}px`);
+    assert(desktopType.calloutPx >= 16.5, `Callout body too small: ${desktopType.calloutPx}px`);
     assert(desktopType.footnotePx >= 15.5, `Footnotes too small: ${desktopType.footnotePx}px`);
 
     await visit("/posts/editorial-typography-and-callouts/?theme=light", 390, 844, true, 900);
     const mobileType = await evalJS(`(() => ({
       taskDisplay: getComputedStyle(document.querySelector('.prose li:has(> input[type="checkbox"])')).display,
       bodyPx: parseFloat(getComputedStyle(document.body).fontSize),
+      lineRatio: parseFloat(getComputedStyle(document.body).lineHeight) / parseFloat(getComputedStyle(document.body).fontSize),
       metaPx: parseFloat(getComputedStyle(document.querySelector(".article-meta")).fontSize),
     }))()`);
     assert(mobileType.taskDisplay !== "flex", `Task list <li> must not use display:flex (breaks inline <code>), got ${mobileType.taskDisplay}`);
     assert(mobileType.bodyPx >= 17.5, `Mobile body text too small: ${mobileType.bodyPx}px`);
+    assert(mobileType.lineRatio >= 1.5 && mobileType.lineRatio <= 1.62, `Mobile line-height ratio out of 1.50-1.62 target: ${mobileType.lineRatio}`);
     assert(mobileType.metaPx >= 13.5, `Mobile metadata below 14px floor: ${mobileType.metaPx}px`);
-    console.log(`✓ Readability floors verified (desktop ${desktopType.bodyPx}px / ${desktopType.lineRatio.toFixed(2)}lh, mobile ${mobileType.bodyPx}px, meta ${desktopType.metaPx}px, task display=${mobileType.taskDisplay}).`);
+    console.log(`✓ Readability floors verified (desktop ${desktopType.bodyPx}px / ${desktopType.lineRatio.toFixed(2)}lh / ${desktopType.firstLineChars} CPL, mobile ${mobileType.bodyPx}px / ${mobileType.lineRatio.toFixed(2)}lh, meta ${desktopType.metaPx}px).`);
 
     // 5. Full-site Print Stylesheet & PDF E2E across EVERY demo page, template & dark-mode print path
     const printRoutes = [
@@ -681,7 +702,7 @@ async function main() {
       `Unexpected materialized @layer order: ${JSON.stringify(monoSheet.layerOrder)}`
     );
     assert(cssom.failedFonts.length === 0, `Failed @font-face loads: ${cssom.failedFonts.join(", ")}`);
-    for (const fam of ["newsreader", "inter", "jetbrains mono", "katex_main"]) {
+    for (const fam of ["literata", "inter", "jetbrains mono", "katex_main"]) {
       assert(cssom.loadedFamilies.includes(fam), `Expected vendored font ${fam} to load, loaded=${JSON.stringify(cssom.loadedFamilies)}`);
     }
     console.log(`✓ Real Chrome CSSOM (${monoSheet.ruleCount} monograph + ${katexSheet.ruleCount} KaTeX rules, 8 @layers) & vendored fonts (${cssom.loadedFamilies.length} families) materialized cleanly.`);

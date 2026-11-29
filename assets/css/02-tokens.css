@@ -3,27 +3,27 @@
     color-scheme: light dark;
 
     /* Typography stacks */
-    --font-serif: "Newsreader", "Literata", "Iowan Old Style", "Palatino Linotype", Georgia, ui-serif, serif;
+    --font-serif: "Literata", "Iowan Old Style", "Palatino Linotype", Georgia, ui-serif, serif;
     --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, ui-sans-serif, sans-serif;
     --font-mono: "JetBrains Mono", "SFMono-Regular", ui-monospace, Menlo, Monaco, Consolas, monospace;
 
     /*
      * Research-backed fluid type scale:
-     * - Body: 18px mobile -> 20px desktop to compensate for Newsreader's low x-height (~0.43)
+     * - Body: 18px mobile -> 19.5px desktop in Literata (high-legibility screen serif)
      * - Secondary/UI floor: >= 14px (0.875rem) per NN/g & WCAG legibility guidance
      */
     --text-xs: 0.875rem;
     --text-sm: 0.9375rem;
-    --text-base: clamp(1.125rem, 1.07rem + 0.28vw, 1.25rem);
-    --text-lead: clamp(1.2rem, 1.13rem + 0.34vw, 1.4rem);
-    --text-h4: 1.125rem;
-    --text-h3: clamp(1.28rem, 1.2rem + 0.38vw, 1.48rem);
-    --text-h2: clamp(1.52rem, 1.4rem + 0.6vw, 1.88rem);
-    --text-h1: clamp(2rem, 1.65rem + 1.55vw, 2.75rem);
+    --text-base: clamp(1.125rem, 1.08rem + 0.2vw, 1.21875rem);
+    --text-lead: clamp(1.18rem, 1.12rem + 0.3vw, 1.36rem);
+    --text-h4: 1.1rem;
+    --text-h3: clamp(1.26rem, 1.18rem + 0.36vw, 1.45rem);
+    --text-h2: clamp(1.48rem, 1.36rem + 0.58vw, 1.82rem);
+    --text-h1: clamp(1.95rem, 1.62rem + 1.48vw, 2.65rem);
 
-    /* Layout geometry: ~64-68 CPL desktop at 20px serif, 960px symmetric breakout */
-    --content-max: 720px;
-    --breakout-side: 120px;
+    /* Layout geometry: ~66-72 CPL desktop in Literata at 19.5px, 960px symmetric breakout */
+    --content-max: 690px;
+    --breakout-side: 135px;
     --gutter: clamp(1.25rem, 3.8vw, 2.5rem);
 
     /* Semantic editorial color palette (WCAG AA+ >= 6:1 even on muted ink) */

@@ -1,6 +1,7 @@
 {{- $desc := .Params.summary | default .Params.description | default site.Params.description | default site.Title -}}
 <meta name="description" content="{{ $desc | plainify }}">
 <link rel="canonical" href="{{ .Permalink }}">
+<link rel="icon" type="image/svg+xml" href="{{ "favicon.svg" | relURL }}">
 
 {{- /* AI-agent & feed discovery links */ -}}
 {{- with .OutputFormats.Get "Markdown" }}

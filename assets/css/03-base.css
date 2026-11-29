@@ -2,11 +2,36 @@
   body {
     font-family: var(--font-serif);
     font-size: var(--text-base);
-    line-height: 1.65;
+    line-height: 1.64;
+    font-optical-sizing: auto;
     color: var(--ink-primary);
     background-color: var(--bg-page);
     display: flex;
     flex-direction: column;
+  }
+
+  /* Optical compensation for light-on-dark halation in dark mode */
+  :root[data-theme="dark"] body {
+    font-weight: 380;
+    letter-spacing: 0.008em;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) body {
+      font-weight: 380;
+      letter-spacing: 0.008em;
+    }
+  }
+
+  /* Tighter line-height for narrower mobile lines (~40 CPL) */
+  @media (max-width: 640px) {
+    body {
+      line-height: 1.56;
+    }
+  }
+
+  :lang(ko) {
+    word-break: keep-all;
   }
 
   main {
