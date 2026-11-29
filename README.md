@@ -5,6 +5,8 @@ Created: Saturday, November 28, 2026, 2:18 PM PST
 A standards-first Hugo theme built from scratch for long-form technical essays, wide quantitative tables, syntax-highlighted code blocks, KaTeX math, Mermaid diagrams, US Letter printouts, and AI-agent ingestion.
 
 - **Live Demo:** https://wjkoh.com/hugo-theme-monograph/
+- **Production Site:** https://wjkoh.com/
+- **Latest Release:** [`v0.1.2`](https://github.com/wjkoh/hugo-theme-monograph/releases/tag/v0.1.2)
 - **Design Document:** [DESIGN.md](DESIGN.md)
 - **License:** [MIT](LICENSE)
 
@@ -41,7 +43,9 @@ A standards-first Hugo theme built from scratch for long-form technical essays, 
 - **Readable Numeric and Prose Tables:** Right-aligned numeric columns (`---:`) render in monospace `tabular-nums` without mid-number wrapping, while prose comparison columns wrap naturally with top-aligned labels. Supports green row highlights via `<span class="row-highlight"></span>`.
 - **GitHub Light & Dark Syntax Highlighting:** Uses Hugo Chroma (`noClasses = false`) with CSS `light-dark()` colors across all token classes, paired with a language header bar and one-click copy button.
 - **Native GitHub Alerts:** Supports `> [!NOTE]`, `> [!TIP]`, `> [!IMPORTANT]`, `> [!WARNING]`, and `> [!CAUTION]` via Hugo's built-in `render-blockquote.html` hook.
-- **First-Class US Letter Print Stylesheet:** Forces crisp light paper ink even when printing from OS dark mode, wraps long code lines cleanly so nothing clips off paper, repeats table headers across page breaks, and hides screen-only chrome.
+- **First-Class US Letter Print Stylesheet:** Forces crisp light paper ink even when printing from OS dark mode, wraps long code lines cleanly so nothing clips off paper, repeats table headers across page breaks, auto-expands folded `<details>` disclosures and audio transcripts, and hides screen-only chrome.
+- **Profile + Blog Homepage & Privacy Primitives:** Supports responsive portrait heroes (`homeAvatar`), Markdown `content/_index.md` bios, capped `homePostLimit` feeds with `All N posts →` archive links, `showTags = false`, and native `.Params.noindex` / `.Params.unlisted` filtering across `<meta name="robots">`, `sitemap.xml`, feeds, and `llms*.txt`.
+- **Automatic OpenTimestamps Provenance:** Detects any `*.ots` proof file bundled beside an article, extracts its Bitcoin-anchored `SHA-256` digest directly from the OpenTimestamps v1 binary header at build time, and displays a downloadable verification badge inside the citation box (with full 64-character hash on printed paper).
 - **AI-Agent Native Publishing:** Generates raw Markdown twins (`index.md`) beside every HTML article with `<link rel="alternate" type="text/markdown">`, site-wide `/llms.txt` and `/llms-full.txt`, Schema.org `BlogPosting` JSON-LD, and AI-fetcher-friendly `robots.txt`.
 - **100% Self-Hosted, Zero External CDNs:** KaTeX `0.16.21`, Mermaid `11.12.2`, and Latin variable `.woff2` fonts (`Literata`, `Inter`, `JetBrains Mono`) are vendored locally, verified against [`VENDOR_CHECKSUMS.sha256`](VENDOR_CHECKSUMS.sha256), and served via Hugo Pipes with `sha384` Subresource Integrity (`integrity="sha384-..."`).
 - **Opt-In Math & Diagrams:** KaTeX loads only on pages setting `math: true` (using `\(...\)` inline and `$$...$$` display so currency `$100` never collides), and Mermaid loads only on pages containing `mermaid` fences.
@@ -69,7 +73,7 @@ Install Monograph as a **Hugo Module** (recommended):
 
 ```bash
 hugo mod init github.com/yourname/your-site
-hugo mod get github.com/wjkoh/hugo-theme-monograph@v0.1.0
+hugo mod get github.com/wjkoh/hugo-theme-monograph@v0.1.2
 ```
 
 ```toml
@@ -129,8 +133,8 @@ See [`exampleSite/hugo.toml`](exampleSite/hugo.toml) for the complete reference 
 
 Override any of these empty partials in your site's `layouts/partials/` directory without forking theme templates:
 
-- `extend_head.html` — custom `<head>` tags or analytics
-- `extend_article_footer.html` — per-article widgets (e.g., OpenTimestamps badges, comments)
+- `extend_head.html` — custom `<head>` tags, `noindex` rules, or analytics
+- `extend_article_footer.html` — per-article footer widgets or comments
 - `extend_footer.html` — extra site footer links or notices
 
 ## Figure & Image Fragments
@@ -159,12 +163,12 @@ Monograph ships with a zero-dependency two-tier test suite that runs locally and
 # Run both Tier 1 static tests and Tier 2 real-Chrome E2E tests
 task test
 
-# Tier 1 only: CSS @layer invariants, subpath + root/no-taxonomy matrix builds,
-# internal link integrity, JSON-LD validation, and AI-native output checks
+# Tier 1 only: strict HTML5, materialized CSS, RSS 2.0/sitemap XML, WebVTT,
+# SHA-256 vendor manifest, 3-matrix builds, link integrity, and JSON-LD validation
 task test:static
 
-# Tier 2 only: headless Google Chrome CDP layout, breakout geometry, light/dark
-# luminance, syntax color, table wrapping, interactive JS, Mermaid, and print PDF tests
+# Tier 2 only: headless Google Chrome CDP layout, CSSOM + font materialization,
+# 69 CPL readability floors, hover contrast, synced audio subtitles, and 10-route print PDFs
 task test:e2e
 
 # Tier 2 + save desktop, mobile, dark, and print QA artifacts into qa-screenshots/
