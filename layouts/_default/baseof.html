@@ -28,7 +28,7 @@
   {{- partial "extend_head.html" . -}}
 </head>
 <body>
-  <a class="skip-link" href="#main-content">Skip to content</a>
+  <a class="skip-link" href="#main-content">{{ i18n "skip_to_content" | default "Skip to content" }}</a>
 
   {{- partial "header.html" . -}}
 

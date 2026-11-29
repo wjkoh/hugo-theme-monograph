@@ -17,7 +17,7 @@
 <link rel="alternate" type="application/rss+xml" title="{{ site.Title }}" href="{{ .Permalink }}">
 {{- end }}
 
-{{- /* OpenGraph & Twitter Cards */ -}}
+{{- /* OpenGraph & Twitter Cards (explicit -> bundled -> Hugo-native auto-OG -> defaultImage) */ -}}
 {{- $ogImage := "" -}}
 {{- with .Params.images -}}
   {{- $first := index . 0 -}}
@@ -34,14 +34,110 @@
   {{- with .Resources.GetMatch "og-image.*" -}}
     {{- $ogImage = .Permalink -}}
   {{- else -}}
-    {{- with site.Params.defaultImage -}}
-      {{- if or (strings.HasPrefix . "http://") (strings.HasPrefix . "https://") -}}
-        {{- $ogImage = . -}}
-      {{- else -}}
-        {{- with resources.Get (strings.TrimPrefix "/" .) -}}
-          {{- $ogImage = .Permalink -}}
+    {{- $isPrivate := or .Params.unlisted .Params.noindex -}}
+    {{- $autoOGEnabled := and .IsPage (not $isPrivate) (eq site.Params.autoOG true) -}}
+    {{- $hasNonLatin := gt (len (findRE `[^\x00-\xFF\x{2000}-\x{206F}]` .Title)) 0 -}}
+    {{- $ogFontRes := false -}}
+    {{- with site.Params.ogFont -}}
+      {{- $ogFontRes = resources.Get (strings.TrimPrefix "/" .) -}}
+    {{- end -}}
+    {{- if and $autoOGEnabled (or (not $hasNonLatin) $ogFontRes) -}}
+      {{- with resources.Get "images/og-canvas.png" -}}
+        {{- $canvas := . -}}
+        {{- $kicker := upper site.Title -}}
+        {{- $titleText := $.Title -}}
+        {{- /* Wrap title cleanly to ~33 chars per line (max 4 lines) */ -}}
+        {{- $words := split $titleText " " -}}
+        {{- $lines := slice -}}
+        {{- $cur := "" -}}
+        {{- range $words -}}
+          {{- $w := . -}}
+          {{- if eq $cur "" -}}
+            {{- $cur = $w -}}
+          {{- else if le (add (len $cur) (add 1 (len $w))) 33 -}}
+            {{- $cur = printf "%s %s" $cur $w -}}
+          {{- else -}}
+            {{- $lines = $lines | append $cur -}}
+            {{- $cur = $w -}}
+          {{- end -}}
+        {{- end -}}
+        {{- if ne $cur "" -}}
+          {{- $lines = $lines | append $cur -}}
+        {{- end -}}
+        {{- if gt (len $lines) 4 -}}
+          {{- $lines = first 4 $lines -}}
+        {{- end -}}
+        {{- $wrappedTitle := delimit $lines "\n" -}}
+        {{- $titleSize := cond (gt (len $lines) 3) 48 56 -}}
+        {{- $titleY := cond (gt (len $lines) 3) 136 144 -}}
+        {{- $authorName := $.Params.author | default site.Params.author | default site.Title -}}
+        {{- $metaParts := slice $authorName -}}
+        {{- if not $.Date.IsZero -}}
+          {{- $metaParts = $metaParts | append ($.Date.Format "Jan 2, 2006") -}}
+        {{- end -}}
+        {{- $metaParts = $metaParts | append (printf "%d min read" $.ReadingTime) -}}
+        {{- $footerLine := delimit $metaParts "  ·  " -}}
+
+        {{- $kickerOpts := dict "color" "#5a5a55" "size" 22 "x" 88 "y" 72 -}}
+        {{- $titleOpts := dict "color" "#141413" "size" $titleSize "linespacing" 16 "x" 88 "y" $titleY -}}
+        {{- $footerOpts := dict "color" "#5a5a55" "size" 24 "x" 88 "y" 546 -}}
+        {{- if $ogFontRes -}}
+          {{- $kickerOpts = merge $kickerOpts (dict "font" $ogFontRes) -}}
+          {{- $titleOpts = merge $titleOpts (dict "font" $ogFontRes) -}}
+          {{- $footerOpts = merge $footerOpts (dict "font" $ogFontRes) -}}
+        {{- end -}}
+        {{- $filters := slice (images.Text $kicker $kickerOpts) (images.Text $wrappedTitle $titleOpts) (images.Text $footerLine $footerOpts) -}}
+
+        {{- /* Optional 2-line muted summary excerpt below title when space allows */ -}}
+        {{- $rawSummary := $.Params.summary | default "" | plainify -}}
+        {{- $summaryNonLatin := gt (len (findRE `[^\x00-\xFF\x{2000}-\x{206F}]` $rawSummary)) 0 -}}
+        {{- if and $rawSummary (le (len $lines) 3) (or (not $summaryNonLatin) $ogFontRes) -}}
+          {{- $sWords := split $rawSummary " " -}}
+          {{- $sLines := slice -}}
+          {{- $sCur := "" -}}
+          {{- range $sWords -}}
+            {{- $w := . -}}
+            {{- if eq $sCur "" -}}
+              {{- $sCur = $w -}}
+            {{- else if le (add (len $sCur) (add 1 (len $w))) 68 -}}
+              {{- $sCur = printf "%s %s" $sCur $w -}}
+            {{- else -}}
+              {{- $sLines = $sLines | append $sCur -}}
+              {{- $sCur = $w -}}
+            {{- end -}}
+          {{- end -}}
+          {{- if ne $sCur "" -}}
+            {{- $sLines = $sLines | append $sCur -}}
+          {{- end -}}
+          {{- if gt (len $sLines) 2 -}}
+            {{- $second := index $sLines 1 -}}
+            {{- $sLines = slice (index $sLines 0) (printf "%s…" (strings.TrimRight ".,;: " $second)) -}}
+          {{- end -}}
+          {{- $summaryY := add $titleY (add (mul (len $lines) 74) 24) -}}
+          {{- if le $summaryY 420 -}}
+            {{- $summaryOpts := dict "color" "#5a5a55" "size" 24 "linespacing" 12 "x" 88 "y" $summaryY -}}
+            {{- if $ogFontRes -}}{{- $summaryOpts = merge $summaryOpts (dict "font" $ogFontRes) -}}{{- end -}}
+            {{- $filters = $filters | append (images.Text (delimit $sLines "\n") $summaryOpts) -}}
+          {{- end -}}
+        {{- end -}}
+        {{- $card := $canvas | images.Filter $filters -}}
+        {{- $slug := replaceRE `[^a-z0-9-]+` "-" (lower (strings.Trim ($.RelPermalink) "/")) -}}
+        {{- if eq $slug "" -}}{{- $slug = "page" -}}{{- end -}}
+        {{- $outPath := printf "images/og-auto/%s.png" $slug -}}
+        {{- $copied := resources.Copy $outPath $card -}}
+        {{- $ogImage = $copied.Permalink -}}
+      {{- end -}}
+    {{- end -}}
+    {{- if eq $ogImage "" -}}
+      {{- with site.Params.defaultImage -}}
+        {{- if or (strings.HasPrefix . "http://") (strings.HasPrefix . "https://") -}}
+          {{- $ogImage = . -}}
         {{- else -}}
-          {{- $ogImage = strings.TrimPrefix "/" . | absURL -}}
+          {{- with resources.Get (strings.TrimPrefix "/" .) -}}
+            {{- $ogImage = .Permalink -}}
+          {{- else -}}
+            {{- $ogImage = strings.TrimPrefix "/" . | absURL -}}
+          {{- end -}}
         {{- end -}}
       {{- end -}}
     {{- end -}}
@@ -63,6 +159,21 @@
 {{- end }}
 
 {{- /* Structured Schema.org JSON-LD for search engines and AI agents */ -}}
+{{- $sameAs := slice -}}
+{{- range site.Params.social -}}
+  {{- if or (strings.HasPrefix .url "http://") (strings.HasPrefix .url "https://") -}}
+    {{- $sameAs = $sameAs | append .url -}}
+  {{- end -}}
+{{- end -}}
+{{- $authorObj := dict
+  "@type" "Person"
+  "name" (.Params.author | default site.Params.author | default site.Title)
+  "url" site.Home.Permalink
+-}}
+{{- if gt (len $sameAs) 0 -}}
+  {{- $authorObj = merge $authorObj (dict "sameAs" $sameAs) -}}
+{{- end -}}
+
 {{- if .IsPage }}
 {{- $mdOut := .OutputFormats.Get "Markdown" -}}
 {{- $ld := dict
@@ -73,7 +184,7 @@
   "url" .Permalink
   "mainEntityOfPage" (dict "@type" "WebPage" "@id" .Permalink)
   "wordCount" .WordCount
-  "author" (dict "@type" "Person" "name" (.Params.author | default site.Params.author | default site.Title))
+  "author" $authorObj
 -}}
 {{- if not .Date.IsZero }}
   {{- $ld = merge $ld (dict "datePublished" (.Date.Format "2006-01-02T15:04:05Z07:00")) -}}
@@ -98,6 +209,7 @@
   "name" site.Title
   "description" ($desc | plainify)
   "url" site.Home.Permalink
+  "author" $authorObj
 -}}
 <script type="application/ld+json">{{ $ld | jsonify | safeJS }}</script>
 {{- end }}

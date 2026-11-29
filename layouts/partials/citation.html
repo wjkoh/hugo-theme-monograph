@@ -13,12 +13,12 @@
   {{- end -}}
 {{- end -}}
 <section class="citation-box" aria-label="Citation">
-  <p class="citation-header">Cite This Article</p>
+  <p class="citation-header">{{ i18n "cite_this_article" | default "Cite This Article" }}</p>
   <p class="citation-apa">
     {{ $author }}. ({{ $dateFull }}). <em>{{ .Title }}</em>. {{ site.Title }}. {{ .Permalink }}
   </p>
   <details class="citation-bibtex">
-    <summary>BibTeX</summary>
+    <summary>{{ i18n "bibtex" | default "BibTeX" }}</summary>
     <pre><code>@misc{monograph{{ $bibKey }},
   author = { {{- $author -}} },
   title  = { {{- .Title -}} },
@@ -33,7 +33,7 @@
     {{- if $otsSha }}
     <span class="provenance-hash" title="SHA-256 digest anchored in OpenTimestamps proof">SHA-256 <code>{{ substr $otsSha 0 16 }}…</code><span class="provenance-hash-full">{{ $otsSha }}</span></span>
     {{- end }}
-    <a href="https://opentimestamps.org" rel="noopener">Verify ↗</a>
+    <a href="https://opentimestamps.org" rel="noopener">{{ i18n "verify" | default "Verify ↗" }}</a>
   </div>
   {{- end }}
 </section>

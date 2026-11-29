@@ -68,6 +68,8 @@
     .article-footer:not(:has(.citation-box)),
     .home-all-posts,
     .pagination,
+    .archive-filter,
+    .monograph-lightbox,
     .site-footer,
     .theme-toggle,
     .citation-bibtex {

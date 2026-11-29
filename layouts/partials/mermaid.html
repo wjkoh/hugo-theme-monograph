@@ -29,7 +29,13 @@
             startOnLoad: false,
             theme: resolveMermaidTheme(),
             fontFamily: "Inter, -apple-system, BlinkMacSystemFont, sans-serif",
-            securityLevel: "strict"
+            securityLevel: "strict",
+            flowchart: {
+              useMaxWidth: true,
+              htmlLabels: true,
+              wrappingWidth: 280,
+              subGraphTitleMargin: { top: 8, bottom: 16 }
+            }
           });
           var frames = document.querySelectorAll(".mermaid-frame");
           for (var i = 0; i < frames.length; i++) {
@@ -43,6 +49,7 @@
             frame.appendChild(pre);
           }
           await window.mermaid.run({ querySelector: ".mermaid" });
+          window.dispatchEvent(new CustomEvent("monograph:mermaid-rendered"));
         } while (needsRerender);
       } finally {
         isRendering = false;

@@ -67,7 +67,7 @@
     {{- $displayPages = $paginator.Pages -}}
   {{- end -}}
   <section aria-labelledby="latest-heading">
-    <h2 id="latest-heading" class="section-kicker">{{ site.Params.homeCollectionTitle | default "Latest Writing" }}</h2>
+    <h2 id="latest-heading" class="section-kicker">{{ site.Params.homeCollectionTitle | default (i18n "latest_writing" | default "Latest Writing") }}</h2>
     <ol class="post-list">
       {{- range $displayPages }}
       <li class="post-card">
@@ -75,7 +75,7 @@
           {{- if not .Date.IsZero }}
           <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "Jan 2, 2006" }}</time>
           {{- end }}
-          <span>{{ .ReadingTime }} min read</span>
+          <span>{{ .ReadingTime }} {{ i18n "min_read" | default "min read" }}</span>
           {{- if ne site.Params.showTags false }}
             {{- with .Params.tags }}
             <span>{{ delimit (first 3 .) ", " }}</span>
@@ -92,19 +92,19 @@
 
     {{- if and $hasLimit (gt (len $pages) $postLimit) }}
     <nav class="home-all-posts" aria-label="Archive">
-      <a class="pagination-link" href="{{ (printf "%s/" $section) | relURL }}">All {{ len $pages }} posts →</a>
+      <a class="pagination-link" href="{{ (printf "%s/" $section) | relURL }}">{{ i18n "all_posts" (dict "Count" (len $pages)) | default (printf "All %d posts →" (len $pages)) }}</a>
     </nav>
     {{- else if and (not $hasLimit) (gt $paginator.TotalPages 1) }}
     <nav class="pagination" aria-label="Pagination">
       <div>
         {{- if $paginator.HasPrev }}
-        <a class="pagination-link" href="{{ $paginator.Prev.URL }}">← Newer</a>
+        <a class="pagination-link" href="{{ $paginator.Prev.URL }}">{{ i18n "newer" | default "← Newer" }}</a>
         {{- end }}
       </div>
-      <span class="pagination-info">Page {{ $paginator.PageNumber }} of {{ $paginator.TotalPages }}</span>
+      <span class="pagination-info">{{ i18n "page_of" (dict "PageNumber" $paginator.PageNumber "TotalPages" $paginator.TotalPages) | default (printf "Page %d of %d" $paginator.PageNumber $paginator.TotalPages) }}</span>
       <div>
         {{- if $paginator.HasNext }}
-        <a class="pagination-link" href="{{ $paginator.Next.URL }}">Older →</a>
+        <a class="pagination-link" href="{{ $paginator.Next.URL }}">{{ i18n "older" | default "Older →" }}</a>
         {{- end }}
       </div>
     </nav>

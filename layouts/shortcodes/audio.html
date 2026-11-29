@@ -100,7 +100,7 @@
     {{- if $capSrc }}
       <track kind="subtitles" srclang="{{ $lang }}" label="{{ $label }}" src="{{ $capSrc }}" default>
     {{- end }}
-    Your browser does not support HTML5 audio.
+    {{ i18n "audio_fallback" | default "Your browser does not support HTML5 audio." }}
   </audio>
   {{- if $capSrc }}
     <div class="audio-subtitle-stage" role="status" aria-live="polite" aria-atomic="true">
@@ -109,7 +109,7 @@
     </div>
     {{- if gt (len $cues) 0 }}
       <details class="audio-transcript">
-        <summary>Transcript ({{ len $cues }} cues)</summary>
+        <summary>{{ i18n "transcript_cues" (dict "Count" (len $cues)) | default (printf "Transcript (%d cues)" (len $cues)) }}</summary>
         <ol class="audio-transcript-list">
           {{- range $cues }}
             <li>

@@ -14,43 +14,98 @@
       {{- $listPages = $listPages | append . -}}
     {{- end -}}
   {{- end -}}
-  {{- $paginator := .Paginate $listPages -}}
-  <ol class="post-list">
-    {{- range $paginator.Pages }}
-    <li class="post-card">
-      <div class="post-card-meta">
-        {{- if not .Date.IsZero }}
-        <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "Jan 2, 2006" }}</time>
-        {{- end }}
-        <span>{{ .ReadingTime }} min read</span>
-        {{- if ne site.Params.showTags false }}
-          {{- with .Params.tags }}
-          <span>{{ delimit (first 3 .) ", " }}</span>
+
+  {{- $isYearly := and (eq .Kind "section") (eq (site.Params.archiveLayout | default "paginated") "yearly") -}}
+  {{- if $isYearly }}
+    {{- if gt (len $listPages) 1 }}
+    <div class="archive-filter" data-archive-filter="true">
+      <div class="archive-filter-field">
+        <label class="sr-only" for="archive-filter-input">{{ i18n "filter_posts_label" | default "Filter posts" }}</label>
+        <input
+          type="search"
+          id="archive-filter-input"
+          class="archive-filter-input"
+          placeholder="{{ i18n "filter_posts_placeholder" | default "Filter posts by title, summary, or year…" }}"
+          autocomplete="off"
+          spellcheck="false"
+        >
+        <kbd class="archive-filter-kbd" aria-hidden="true">/</kbd>
+      </div>
+      <p class="archive-filter-status" id="archive-filter-status" role="status" aria-live="polite" data-total="{{ len $listPages }}">{{ i18n "showing_posts" (dict "Count" (len $listPages)) | default (printf "%d posts" (len $listPages)) }}</p>
+    </div>
+    {{- end }}
+
+    <div class="archive-groups" data-archive-groups="true">
+      {{- range $listPages.GroupByDate "2006" }}
+      <section class="archive-year-group" data-year="{{ .Key }}" aria-labelledby="year-{{ .Key }}">
+        <h2 id="year-{{ .Key }}" class="archive-year-heading">{{ .Key }}</h2>
+        <ol class="post-list">
+          {{- range .Pages }}
+          {{- $tagsJoined := "" -}}
+          {{- with .Params.tags }}{{- $tagsJoined = delimit . " " -}}{{- end -}}
+          {{- $searchText := lower (printf "%s %s %s %s" .Title (.Summary | plainify) $tagsJoined (.Date.Format "2006 January Jan")) -}}
+          <li class="post-card" data-search="{{ $searchText }}">
+            <div class="post-card-meta">
+              {{- if not .Date.IsZero }}
+              <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "Jan 2, 2006" }}</time>
+              {{- end }}
+              <span>{{ .ReadingTime }} {{ i18n "min_read" | default "min read" }}</span>
+              {{- if ne site.Params.showTags false }}
+                {{- with .Params.tags }}
+                <span>{{ delimit (first 3 .) ", " }}</span>
+                {{- end }}
+              {{- end }}
+            </div>
+            <h3 class="post-card-title"><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
+            {{- with .Summary }}
+            <p class="post-card-summary">{{ . | plainify }}</p>
+            {{- end }}
+          </li>
           {{- end }}
+        </ol>
+      </section>
+      {{- end }}
+      <p class="archive-empty" id="archive-empty" hidden>{{ i18n "no_matching_posts" | default "No posts match your filter." }}</p>
+    </div>
+  {{- else }}
+    {{- $paginator := .Paginate $listPages -}}
+    <ol class="post-list">
+      {{- range $paginator.Pages }}
+      <li class="post-card">
+        <div class="post-card-meta">
+          {{- if not .Date.IsZero }}
+          <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "Jan 2, 2006" }}</time>
+          {{- end }}
+          <span>{{ .ReadingTime }} {{ i18n "min_read" | default "min read" }}</span>
+          {{- if ne site.Params.showTags false }}
+            {{- with .Params.tags }}
+            <span>{{ delimit (first 3 .) ", " }}</span>
+            {{- end }}
+          {{- end }}
+        </div>
+        <h2 class="post-card-title"><a href="{{ .RelPermalink }}">{{ .Title }}</a></h2>
+        {{- with .Summary }}
+        <p class="post-card-summary">{{ . | plainify }}</p>
+        {{- end }}
+      </li>
+      {{- end }}
+    </ol>
+
+    {{- if gt $paginator.TotalPages 1 }}
+    <nav class="pagination" aria-label="Pagination">
+      <div>
+        {{- if $paginator.HasPrev }}
+        <a class="pagination-link" href="{{ $paginator.Prev.URL }}">{{ i18n "newer" | default "← Newer" }}</a>
         {{- end }}
       </div>
-      <h2 class="post-card-title"><a href="{{ .RelPermalink }}">{{ .Title }}</a></h2>
-      {{- with .Summary }}
-      <p class="post-card-summary">{{ . | plainify }}</p>
-      {{- end }}
-    </li>
+      <span class="pagination-info">{{ i18n "page_of" (dict "PageNumber" $paginator.PageNumber "TotalPages" $paginator.TotalPages) | default (printf "Page %d of %d" $paginator.PageNumber $paginator.TotalPages) }}</span>
+      <div>
+        {{- if $paginator.HasNext }}
+        <a class="pagination-link" href="{{ $paginator.Next.URL }}">{{ i18n "older" | default "Older →" }}</a>
+        {{- end }}
+      </div>
+    </nav>
     {{- end }}
-  </ol>
-
-  {{- if gt $paginator.TotalPages 1 }}
-  <nav class="pagination" aria-label="Pagination">
-    <div>
-      {{- if $paginator.HasPrev }}
-      <a class="pagination-link" href="{{ $paginator.Prev.URL }}">← Newer</a>
-      {{- end }}
-    </div>
-    <span class="pagination-info">Page {{ $paginator.PageNumber }} of {{ $paginator.TotalPages }}</span>
-    <div>
-      {{- if $paginator.HasNext }}
-      <a class="pagination-link" href="{{ $paginator.Next.URL }}">Older →</a>
-      {{- end }}
-    </div>
-  </nav>
   {{- end }}
 </div>
 {{ end }}

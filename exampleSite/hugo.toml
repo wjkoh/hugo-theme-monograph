@@ -48,6 +48,8 @@ enableRobotsTXT = true
   homeIntro = "A standards-first Hugo theme designed for essays, wide quantitative tables, syntax-highlighted code, KaTeX math, Mermaid diagrams, crisp US Letter printing, and AI-agent Markdown twins."
   homeCollectionTitle = "Demo Essays & Format Tests"
   mainSection = "posts"
+  archiveLayout = "yearly"
+  autoOG = true
   loadWebFonts = true
 
   [[params.menu]]

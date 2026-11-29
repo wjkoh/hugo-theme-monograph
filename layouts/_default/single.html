@@ -1,13 +1,17 @@
 {{ define "main" }}
-<article class="monograph-grid">
+<article class="monograph-grid"{{ with .Params.lang }} lang="{{ . }}"{{ end }}>
   <header class="article-header">
-    {{- if ne .Section "" }}
+    {{- if and (ne .Section "") (not .Params.unlisted) }}
     <nav aria-label="Breadcrumb">
       <ol class="breadcrumbs">
-        <li><a href="{{ site.Home.RelPermalink }}">Home</a></li>
-        <li aria-hidden="true">/</li>
+        <li><a href="{{ site.Home.RelPermalink }}">{{ i18n "home" | default "Home" }}</a></li>
         {{- with .Parent }}
+        <li aria-hidden="true">/</li>
+        {{- if .RelPermalink }}
         <li><a href="{{ .RelPermalink }}">{{ .Title }}</a></li>
+        {{- else }}
+        <li><span>{{ .Title }}</span></li>
+        {{- end }}
         {{- end }}
       </ol>
     </nav>
@@ -27,8 +31,8 @@
         {{- with (.Params.author | default site.Params.author) }}
         <span>{{ . }}</span>
         {{- end }}
-        <span>{{ .ReadingTime }} min read</span>
-        <span>{{ .WordCount }} words</span>
+        <span>{{ .ReadingTime }} {{ i18n "min_read" | default "min read" }}</span>
+        <span>{{ .WordCount }} {{ i18n "words" | default "words" }}</span>
       </div>
 
       <div class="article-meta-actions">
@@ -41,7 +45,7 @@
 
   {{- if and (.Params.toc | default false) .TableOfContents }}
   <details class="toc-box">
-    <summary>Contents</summary>
+    <summary>{{ i18n "contents" | default "Contents" }}</summary>
     {{ .TableOfContents }}
   </details>
   {{- end }}
@@ -79,13 +83,13 @@
     <nav class="post-nav" aria-label="Post navigation">
       {{- with .PrevInSection }}
       <a class="post-nav-item" href="{{ .RelPermalink }}">
-        <span class="post-nav-label">← Previous</span>
+        <span class="post-nav-label">{{ i18n "previous" | default "← Previous" }}</span>
         <span class="post-nav-title">{{ .Title }}</span>
       </a>
       {{- end }}
       {{- with .NextInSection }}
       <a class="post-nav-item is-next" href="{{ .RelPermalink }}">
-        <span class="post-nav-label">Next →</span>
+        <span class="post-nav-label">{{ i18n "next" | default "Next →" }}</span>
         <span class="post-nav-title">{{ .Title }}</span>
       </a>
       {{- end }}

@@ -707,6 +707,107 @@ async function main() {
     }
     console.log(`✓ Real Chrome CSSOM (${monoSheet.ruleCount} monograph + ${katexSheet.ruleCount} KaTeX rules, 8 @layers) & vendored fonts (${cssom.loadedFamilies.length} families) materialized cleanly.`);
 
+    // 9. Yearly archive & instant client filter E2E (/posts/)
+    await visit("/posts/?theme=light", 1440, 900, false, 800);
+    const archiveE2E = await evalJS(`(() => {
+      const input = document.getElementById("archive-filter-input");
+      const status = document.getElementById("archive-filter-status");
+      const empty = document.getElementById("archive-empty");
+      const years = document.querySelectorAll(".archive-year-group").length;
+      if (!input || !status || years === 0) return { ok: false };
+
+      // Filter to a single matching essay
+      input.value = "katex";
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      const visibleAfterMatch = Array.from(document.querySelectorAll(".archive-year-group .post-card")).filter(el => !el.hidden).length;
+      const statusMatch = status.textContent.trim();
+
+      // Filter to zero matches
+      input.value = "zzznomatch999";
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      const visibleAfterNone = Array.from(document.querySelectorAll(".archive-year-group .post-card")).filter(el => !el.hidden).length;
+      const emptyVisible = empty && !empty.hidden;
+
+      // Press Escape to reset
+      input.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+      const visibleAfterReset = Array.from(document.querySelectorAll(".archive-year-group .post-card")).filter(el => !el.hidden).length;
+      return { ok: true, years, visibleAfterMatch, statusMatch, visibleAfterNone, emptyVisible, visibleAfterReset };
+    })()`);
+    assert(
+      archiveE2E.ok && archiveE2E.visibleAfterMatch === 1 && archiveE2E.visibleAfterNone === 0 && archiveE2E.emptyVisible && archiveE2E.visibleAfterReset >= 5,
+      `Yearly archive filter E2E failed: ${JSON.stringify(archiveE2E)}`
+    );
+    console.log(`✓ Yearly archive & instant client filter E2E verified (${archiveE2E.years} year group, filtered 5→${archiveE2E.visibleAfterMatch}→0→${archiveE2E.visibleAfterReset}).`);
+
+    // 10. Native <dialog> click-to-zoom lightbox E2E (image + Mermaid SVG)
+    await visit("/posts/figures-visuals-and-media/?theme=light", 1440, 900, false, 1000);
+    const imgZoom = await evalJS(`(async () => {
+      const img = document.querySelector('.prose figure:not(.media-frame) img[data-zoomable="true"]');
+      if (!img) return { ok: false, reason: "no zoomable img" };
+      img.click();
+      const dlg = document.querySelector("dialog.monograph-lightbox");
+      const open = !!(dlg && dlg.open);
+      const hasImg = !!(dlg && dlg.querySelector(".lightbox-stage img"));
+      if (dlg) dlg.close();
+      await new Promise(res => setTimeout(res, 50));
+      const closed = !!(dlg && !dlg.open);
+      const restoredFocus = document.activeElement === img;
+      return { ok: open && hasImg && closed && restoredFocus, open, hasImg, closed, restoredFocus };
+    })()`);
+    assert(imgZoom.ok, `Image lightbox E2E failed: ${JSON.stringify(imgZoom)}`);
+
+    await visit("/posts/systems-code-and-diagrams/?theme=dark", 1440, 900, false, 1400);
+    const mmdZoom = await evalJS(`(() => {
+      const svg = document.querySelector('.prose .mermaid-frame svg[data-zoomable="true"]');
+      if (!svg) return { ok: false, reason: "no zoomable mermaid svg" };
+      svg.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+      const dlg = document.querySelector("dialog.monograph-lightbox");
+      const open = !!(dlg && dlg.open);
+      const hasSvg = !!(dlg && dlg.querySelector(".lightbox-stage svg"));
+      if (dlg) dlg.close();
+      return { ok: open && hasSvg && !dlg.open, open, hasSvg };
+    })()`);
+    assert(mmdZoom.ok, `Mermaid lightbox E2E failed: ${JSON.stringify(mmdZoom)}`);
+    console.log("✓ Native <dialog> click-to-zoom lightbox E2E verified (figure image + Mermaid SVG + focus restore).");
+
+    // 11. Keyboard-only accessibility Tab traversal E2E (light + dark)
+    async function pressTab() {
+      await cdp.send("Input.dispatchKeyEvent", { type: "keyDown", key: "Tab", code: "Tab", windowsVirtualKeyCode: 9, nativeVirtualKeyCode: 9 });
+      await cdp.send("Input.dispatchKeyEvent", { type: "keyUp", key: "Tab", code: "Tab", windowsVirtualKeyCode: 9, nativeVirtualKeyCode: 9 });
+      await sleep(40);
+    }
+
+    for (const mode of ["light", "dark"]) {
+      await visit(`/posts/editorial-typography-and-callouts/?theme=${mode}`, 1440, 900, false, 900);
+      const visited = [];
+      for (let i = 0; i < 10; i++) {
+        await pressTab();
+        const info = await evalJS(`(() => {
+          const el = document.activeElement;
+          if (!el || el === document.body) return null;
+          const cs = getComputedStyle(el);
+          return {
+            tag: el.tagName.toLowerCase(),
+            cls: el.className || "",
+            id: el.id || "",
+            outlineW: parseFloat(cs.outlineWidth) || 0,
+            outlineStyle: cs.outlineStyle,
+          };
+        })()`);
+        assert(info !== null, `Keyboard Tab #${i + 1} (${mode}) landed on body/null`);
+        assert(
+          info.outlineStyle !== "none" && info.outlineW >= 1,
+          `Keyboard focus missing visible outline in ${mode} on ${JSON.stringify(info)}`
+        );
+        visited.push(info.id || info.cls || info.tag);
+      }
+      const uniqueTargets = new Set(visited);
+      assert(uniqueTargets.size >= 6, `Keyboard Tab trapped or skipped targets in ${mode}: ${JSON.stringify(visited)}`);
+      assert(visited[0] === "skip-link", `First Tab stop in ${mode} was not .skip-link: ${visited[0]}`);
+      assert(visited.includes("theme-toggle"), `Tab walk in ${mode} did not reach #theme-toggle: ${JSON.stringify(visited)}`);
+    }
+    console.log("✓ Keyboard-only accessibility E2E verified (10-stop Tab walk, visible focus rings, zero traps in light & dark).");
+
     assert(cdp.externalRequests.length === 0, `Third-party network requests detected (must be 100% vendored): ${cdp.externalRequests.join(", ")}`);
     console.log("✓ Zero third-party network requests verified across entire E2E session (100% self-hosted).");
 

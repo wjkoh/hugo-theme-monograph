@@ -1,0 +1,62 @@
+[skip_to_content]
+other = "Skip to content"
+
+[home]
+other = "Home"
+
+[contents]
+other = "Contents"
+
+[min_read]
+other = "min read"
+
+[words]
+other = "words"
+
+[latest_writing]
+other = "Latest Writing"
+
+[all_posts]
+other = "All {{ .Count }} posts →"
+
+[newer]
+other = "← Newer"
+
+[older]
+other = "Older →"
+
+[page_of]
+other = "Page {{ .PageNumber }} of {{ .TotalPages }}"
+
+[previous]
+other = "← Previous"
+
+[next]
+other = "Next →"
+
+[cite_this_article]
+other = "Cite This Article"
+
+[bibtex]
+other = "BibTeX"
+
+[verify]
+other = "Verify ↗"
+
+[filter_posts_label]
+other = "Filter posts"
+
+[filter_posts_placeholder]
+other = "Filter posts by title, summary, or year…"
+
+[showing_posts]
+other = "{{ .Count }} posts"
+
+[no_matching_posts]
+other = "No posts match your filter."
+
+[transcript_cues]
+other = "Transcript ({{ .Count }} cues)"
+
+[audio_fallback]
+other = "Your browser does not support HTML5 audio."

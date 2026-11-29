@@ -180,6 +180,184 @@
     }
   });
 
+  /* Instant client-side filter for yearly archive (/posts/) */
+  var filterBox = document.querySelector('[data-archive-filter="true"]');
+  if (filterBox) {
+    var filterInput = document.getElementById("archive-filter-input");
+    var filterStatus = document.getElementById("archive-filter-status");
+    var emptyEl = document.getElementById("archive-empty");
+    var groups = Array.prototype.slice.call(document.querySelectorAll(".archive-year-group"));
+    var totalPosts = filterStatus ? parseInt(filterStatus.getAttribute("data-total") || "0", 10) : 0;
+
+    function runArchiveFilter() {
+      if (!filterInput) return;
+      var q = filterInput.value.trim().toLowerCase();
+      var tokens = q ? q.split(/\s+/) : [];
+      var shown = 0;
+
+      groups.forEach(function (group) {
+        var items = Array.prototype.slice.call(group.querySelectorAll(".post-card"));
+        var groupShown = 0;
+        items.forEach(function (item) {
+          var hay = item.getAttribute("data-search") || "";
+          var match = tokens.length === 0 || tokens.every(function (tok) { return hay.indexOf(tok) !== -1; });
+          item.hidden = !match;
+          if (match) {
+            groupShown++;
+            shown++;
+          }
+        });
+        group.hidden = groupShown === 0;
+      });
+
+      if (filterStatus) {
+        filterStatus.textContent = q
+          ? ("Showing " + shown + " of " + totalPosts + " posts")
+          : (totalPosts + " posts");
+      }
+      if (emptyEl) emptyEl.hidden = shown > 0;
+    }
+
+    if (filterInput) {
+      filterInput.addEventListener("input", runArchiveFilter);
+      filterInput.addEventListener("keydown", function (ev) {
+        if (ev.key === "Escape") {
+          filterInput.value = "";
+          runArchiveFilter();
+          filterInput.blur();
+        }
+      });
+      document.addEventListener("keydown", function (ev) {
+        if (ev.key === "/" && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {
+          var active = document.activeElement;
+          var tag = active ? active.tagName.toLowerCase() : "";
+          if (tag !== "input" && tag !== "textarea" && !active?.isContentEditable) {
+            ev.preventDefault();
+            filterInput.focus();
+            filterInput.select();
+          }
+        }
+      });
+    }
+  }
+
+  /* Native <dialog> click-to-zoom lightbox for prose images & Mermaid SVGs */
+  var lightboxDialog = null;
+  var lightboxStage = null;
+  var lightboxCaption = null;
+  var lightboxTrigger = null;
+
+  function ensureLightbox() {
+    if (lightboxDialog) return lightboxDialog;
+    lightboxDialog = document.createElement("dialog");
+    lightboxDialog.className = "monograph-lightbox";
+    lightboxDialog.setAttribute("aria-label", "Enlarged figure");
+
+    var closeBtn = document.createElement("button");
+    closeBtn.type = "button";
+    closeBtn.className = "lightbox-close";
+    closeBtn.setAttribute("aria-label", "Close enlarged view");
+    closeBtn.textContent = "× Close";
+    closeBtn.addEventListener("click", function () { lightboxDialog.close(); });
+
+    lightboxStage = document.createElement("div");
+    lightboxStage.className = "lightbox-stage";
+
+    lightboxCaption = document.createElement("p");
+    lightboxCaption.className = "lightbox-caption";
+
+    lightboxDialog.appendChild(closeBtn);
+    lightboxDialog.appendChild(lightboxStage);
+    lightboxDialog.appendChild(lightboxCaption);
+
+    lightboxDialog.addEventListener("click", function (ev) {
+      if (ev.target === lightboxDialog) lightboxDialog.close();
+    });
+    lightboxDialog.addEventListener("close", function () {
+      lightboxStage.innerHTML = "";
+      lightboxCaption.textContent = "";
+      if (lightboxTrigger && typeof lightboxTrigger.focus === "function") {
+        lightboxTrigger.focus();
+      }
+      lightboxTrigger = null;
+    });
+
+    document.body.appendChild(lightboxDialog);
+    return lightboxDialog;
+  }
+
+  function openLightbox(targetEl, contentNode, captionText) {
+    var dlg = ensureLightbox();
+    if (typeof dlg.showModal !== "function") return;
+    lightboxTrigger = targetEl;
+    lightboxStage.innerHTML = "";
+    lightboxStage.appendChild(contentNode);
+    lightboxCaption.textContent = captionText || "";
+    lightboxCaption.hidden = !captionText;
+    dlg.showModal();
+  }
+
+  function bindZoomableImages() {
+    document.querySelectorAll(".prose figure:not(.media-frame) img").forEach(function (img) {
+      if (img.closest("a") || img.getAttribute("data-zoomable") === "true") return;
+      img.setAttribute("data-zoomable", "true");
+      img.setAttribute("tabindex", "0");
+      img.setAttribute("role", "button");
+      var alt = img.getAttribute("alt") || "figure";
+      img.setAttribute("aria-label", "Zoom image: " + alt);
+
+      function triggerZoom() {
+        var clone = document.createElement("img");
+        clone.src = img.currentSrc || img.src;
+        clone.alt = alt;
+        var fig = img.closest("figure");
+        var cap = fig ? fig.querySelector("figcaption") : null;
+        openLightbox(img, clone, cap ? cap.textContent.trim() : alt);
+      }
+
+      img.addEventListener("click", triggerZoom);
+      img.addEventListener("keydown", function (ev) {
+        if (ev.key === "Enter" || ev.key === " ") {
+          ev.preventDefault();
+          triggerZoom();
+        }
+      });
+    });
+  }
+
+  function bindZoomableMermaid() {
+    document.querySelectorAll(".prose .mermaid-frame svg").forEach(function (svg) {
+      if (svg.getAttribute("data-zoomable") === "true") return;
+      svg.setAttribute("data-zoomable", "true");
+      svg.setAttribute("tabindex", "0");
+      svg.setAttribute("role", "button");
+      svg.setAttribute("aria-label", "Zoom Mermaid diagram");
+
+      function triggerZoom() {
+        var clone = svg.cloneNode(true);
+        clone.removeAttribute("data-zoomable");
+        clone.removeAttribute("tabindex");
+        clone.removeAttribute("role");
+        clone.style.maxWidth = "none";
+        clone.style.width = "100%";
+        clone.style.height = "auto";
+        openLightbox(svg, clone, "Diagram (press Esc to close)");
+      }
+
+      svg.addEventListener("click", triggerZoom);
+      svg.addEventListener("keydown", function (ev) {
+        if (ev.key === "Enter" || ev.key === " ") {
+          ev.preventDefault();
+          triggerZoom();
+        }
+      });
+    });
+  }
+
+  bindZoomableImages();
+  bindZoomableMermaid();
+  window.addEventListener("monograph:mermaid-rendered", bindZoomableMermaid);
+
   window.addEventListener("beforeprint", function () {
     document.querySelectorAll(".prose details:not(.toc-box)").forEach(function (el) {
       if (!el.hasAttribute("open")) {
