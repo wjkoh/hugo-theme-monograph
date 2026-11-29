@@ -4,8 +4,9 @@ Created: Saturday, November 28, 2026, 2:18 PM PST
 
 A standards-first Hugo theme built from scratch for long-form technical essays, wide quantitative tables, syntax-highlighted code blocks, KaTeX math, Mermaid diagrams, US Letter printouts, and AI-agent ingestion.
 
-- **Live Demo & Production Site:** https://wjkoh.com/
-- **Latest Release:** [`v0.1.3`](https://github.com/wjkoh/hugo-theme-monograph/releases/tag/v0.1.3)
+- **Live Demo:** https://wjkoh.com/hugo-theme-monograph/
+- **Production Site:** https://wjkoh.com/
+- **Latest Release:** [`v0.1.4`](https://github.com/wjkoh/hugo-theme-monograph/releases/tag/v0.1.4)
 - **Design Document:** [DESIGN.md](https://github.com/wjkoh/hugo-theme-monograph/blob/main/DESIGN.md)
 - **License:** [MIT](https://github.com/wjkoh/hugo-theme-monograph/blob/main/LICENSE)
 
@@ -72,7 +73,7 @@ Install Monograph as a **Hugo Module** (recommended):
 
 ```bash
 hugo mod init github.com/yourname/your-site
-hugo mod get github.com/wjkoh/hugo-theme-monograph@v0.1.3
+hugo mod get github.com/wjkoh/hugo-theme-monograph@v0.1.4
 ```
 
 ```toml
