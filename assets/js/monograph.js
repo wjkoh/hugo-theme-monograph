@@ -153,11 +153,20 @@
 
     cueButtons.forEach(function (btn, idx) {
       btn.addEventListener("click", function () {
-        var target = cues[idx].start;
-        audio.currentTime = target + 0.01;
-        renderCueAt(target + 0.01);
-        var p = audio.play();
-        if (p && typeof p.catch === "function") p.catch(function () {});
+        var target = cues[idx].start + 0.01;
+        function seekAndPlay() {
+          try { audio.currentTime = target; } catch (_) {}
+          renderCueAt(target);
+          var p = audio.play();
+          if (p && typeof p.catch === "function") p.catch(function () {});
+        }
+        if (audio.readyState >= 1) {
+          seekAndPlay();
+        } else {
+          renderCueAt(target);
+          audio.addEventListener("loadedmetadata", seekAndPlay, { once: true });
+          audio.load();
+        }
       });
     });
 

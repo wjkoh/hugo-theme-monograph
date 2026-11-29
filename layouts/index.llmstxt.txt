@@ -8,7 +8,7 @@ This site serves AI-agent-friendly raw Markdown twins for every article (`index.
 {{- $section := site.Params.mainSection | default "posts" -}}
 {{- range where site.RegularPages "Section" $section }}
 {{- $md := .OutputFormats.Get "Markdown" }}
-- [{{ .Title }}]({{ if $md }}{{ $md.Permalink }}{{ else }}{{ .Permalink }}{{ end }}) ({{ .Date.Format "2006-01-02" }}): {{ .Params.summary | default (.Summary | plainify) }}
+- [{{ .Title }}]({{ if $md }}{{ $md.Permalink }}{{ else }}{{ .Permalink }}{{ end }}){{ if not .Date.IsZero }} ({{ .Date.Format "2006-01-02" }}){{ end }}: {{ .Params.summary | default (.Summary | plainify) }}
 {{- end }}
 
 ## Other Pages

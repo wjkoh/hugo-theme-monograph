@@ -24,21 +24,23 @@ jobs:
     runs-on: ubuntu-latest
     env:
       HUGO_VERSION: 0.145.0
+      HUGO_SHA256: f734be717676acdc4f59d7c348e5e45188778f8c4a14022e102b4c3216971658
     steps:
-      - name: Install Hugo Extended
+      - name: Install Hugo Extended (SHA-256 verified)
         run: |
           wget -O "${{ runner.temp }}/hugo.deb" "https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/hugo_extended_${HUGO_VERSION}_linux-amd64.deb"
+          echo "${HUGO_SHA256}  ${{ runner.temp }}/hugo.deb" | sha256sum -c -
           sudo dpkg -i "${{ runner.temp }}/hugo.deb"
           hugo version
 
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Pages
         id: pages
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@v6
 
-      - name: Tier 1 — Static CSS, Link, JSON-LD & Matrix Build Tests
+      - name: Tier 1 — Static HTML, CSS, XML/RSS, Link, JSON-LD & Matrix Build Tests
         run: python3 scripts/test_static.py
 
       - name: Build Demo Site
@@ -52,12 +54,12 @@ jobs:
             --cleanDestinationDir \
             --baseURL "${{ steps.pages.outputs.base_url }}/"
 
-      - name: Tier 2 — Real Chrome Layout, Computed-CSS, Interaction & Print E2E Tests
+      - name: Tier 2 — Real Chrome Layout, CSSOM, Interaction & Print E2E Tests
         run: node scripts/test_chrome_e2e.mjs --public exampleSite/public --screenshots qa-screenshots
 
-      - name: Upload Visual QA Screenshots & Print PDF
+      - name: Upload Visual QA Screenshots & Print PDFs
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: chrome-visual-qa
           path: qa-screenshots/
@@ -65,7 +67,7 @@ jobs:
 
       - name: Upload Pages Artifact
         if: github.ref == 'refs/heads/main'
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: ./exampleSite/public
 
@@ -79,4 +81,4 @@ jobs:
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

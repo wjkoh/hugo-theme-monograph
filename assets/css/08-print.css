@@ -65,6 +65,7 @@
     .footnote-backref,
     .tag-list,
     .post-nav,
+    .article-footer:not(:has(.citation-box)),
     .pagination,
     .site-footer,
     .theme-toggle,

@@ -6,7 +6,9 @@
 {{- with .OutputFormats.Get "Markdown" }}
 <link rel="alternate" type="text/markdown" title="Markdown version of {{ $.Title }}" href="{{ .Permalink }}">
 {{- end }}
-<link rel="alternate" type="text/plain" title="llms.txt" href="{{ "llms.txt" | absURL }}">
+{{- with site.Home.OutputFormats.Get "LLMSTXT" }}
+<link rel="alternate" type="text/plain" title="llms.txt" href="{{ .Permalink }}">
+{{- end }}
 {{- with .OutputFormats.Get "RSS" }}
 <link rel="alternate" type="application/rss+xml" title="{{ site.Title }}" href="{{ .Permalink }}">
 {{- end }}
@@ -15,17 +17,25 @@
 {{- $ogImage := "" -}}
 {{- with .Params.images -}}
   {{- $first := index . 0 -}}
-  {{- with $.Resources.GetMatch $first -}}
-    {{- $ogImage = .Permalink -}}
+  {{- if or (strings.HasPrefix $first "http://") (strings.HasPrefix $first "https://") -}}
+    {{- $ogImage = $first -}}
   {{- else -}}
-    {{- $ogImage = $first | absURL -}}
+    {{- with $.Resources.GetMatch $first -}}
+      {{- $ogImage = .Permalink -}}
+    {{- else -}}
+      {{- $ogImage = strings.TrimPrefix "/" $first | absURL -}}
+    {{- end -}}
   {{- end -}}
 {{- else -}}
   {{- with .Resources.GetMatch "og-image.*" -}}
     {{- $ogImage = .Permalink -}}
   {{- else -}}
     {{- with site.Params.defaultImage -}}
-      {{- $ogImage = . | absURL -}}
+      {{- if or (strings.HasPrefix . "http://") (strings.HasPrefix . "https://") -}}
+        {{- $ogImage = . -}}
+      {{- else -}}
+        {{- $ogImage = strings.TrimPrefix "/" . | absURL -}}
+      {{- end -}}
     {{- end -}}
   {{- end -}}
 {{- end -}}
@@ -65,6 +75,9 @@
 {{- end }}
 {{- with .Params.tags }}
   {{- $ld = merge $ld (dict "keywords" (delimit . ", ")) -}}
+{{- end }}
+{{- with $ogImage }}
+  {{- $ld = merge $ld (dict "image" .) -}}
 {{- end }}
 {{- with $mdOut }}
   {{- $ld = merge $ld (dict "encoding" (dict "@type" "MediaObject" "encodingFormat" "text/markdown" "contentUrl" .Permalink)) -}}

@@ -1,4 +1,4 @@
-baseURL = "https://wjkoh.github.io/hugo-theme-monograph/"
+baseURL = "https://wjkoh.com/hugo-theme-monograph/"
 languageCode = "en-us"
 title = "Monograph"
 theme = "hugo-theme-monograph"

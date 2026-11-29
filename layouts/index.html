@@ -24,7 +24,9 @@
       {{- range $paginator.Pages }}
       <li class="post-card">
         <div class="post-card-meta">
+          {{- if not .Date.IsZero }}
           <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "Jan 2, 2006" }}</time>
+          {{- end }}
           <span>{{ .ReadingTime }} min read</span>
           {{- with .Params.tags }}
           <span>{{ delimit (first 3 .) ", " }}</span>

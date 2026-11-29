@@ -656,6 +656,36 @@ async function main() {
     await maybeSnap("audio-subtitles-desktop-light.png");
     console.log(`✓ Audio playback (${audioE2E.meta.map((m) => `${m.duration}s`).join(", ")}) & synced WebVTT subtitles (${audioE2E.cueCount} cues, seek ${audioE2E.seekTime}s, CC toggle) verified.`);
 
+    // 8. Real Chrome CSSOM & WebFont materialization verification
+    await visit("/posts/tables-and-quantitative-math/?theme=light", 1440, 900, false, 1200);
+    const cssom = await evalJS(`(async () => {
+      await document.fonts.ready;
+      const sheets = Array.from(document.styleSheets).map(s => {
+        const rules = Array.from(s.cssRules || []);
+        const layerOrder = rules.find(r => r.nameList)?.nameList || [];
+        const layerBlocks = rules.filter(r => r.name && !r.nameList).map(r => r.name);
+        return { href: s.href || "inline", ruleCount: rules.length, layerOrder, layerBlocks };
+      });
+      const loadedFamilies = Array.from(new Set(
+        Array.from(document.fonts).filter(f => f.status === "loaded").map(f => f.family.replace(/^['"]|['"]$/g, "").toLowerCase())
+      )).sort();
+      const failedFonts = Array.from(document.fonts).filter(f => f.status === "error").map(f => f.family);
+      return { sheets, loadedFamilies, failedFonts };
+    })()`);
+    const monoSheet = cssom.sheets.find((s) => s.href.includes("/css/monograph."));
+    const katexSheet = cssom.sheets.find((s) => s.href.includes("/vendor/katex/katex."));
+    assert(monoSheet && monoSheet.ruleCount > 5, `Monograph CSSOM failed to materialize: ${JSON.stringify(cssom.sheets)}`);
+    assert(katexSheet && katexSheet.ruleCount > 50, `KaTeX CSSOM failed to materialize: ${JSON.stringify(cssom.sheets)}`);
+    assert(
+      JSON.stringify(monoSheet.layerOrder) === JSON.stringify(["reset", "tokens", "base", "layout", "prose", "components", "syntax", "print"]),
+      `Unexpected materialized @layer order: ${JSON.stringify(monoSheet.layerOrder)}`
+    );
+    assert(cssom.failedFonts.length === 0, `Failed @font-face loads: ${cssom.failedFonts.join(", ")}`);
+    for (const fam of ["newsreader", "inter", "jetbrains mono", "katex_main"]) {
+      assert(cssom.loadedFamilies.includes(fam), `Expected vendored font ${fam} to load, loaded=${JSON.stringify(cssom.loadedFamilies)}`);
+    }
+    console.log(`✓ Real Chrome CSSOM (${monoSheet.ruleCount} monograph + ${katexSheet.ruleCount} KaTeX rules, 8 @layers) & vendored fonts (${cssom.loadedFamilies.length} families) materialized cleanly.`);
+
     assert(cdp.externalRequests.length === 0, `Third-party network requests detected (must be 100% vendored): ${cdp.externalRequests.join(", ")}`);
     console.log("✓ Zero third-party network requests verified across entire E2E session (100% self-hosted).");
 

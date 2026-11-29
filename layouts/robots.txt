@@ -27,5 +27,9 @@ User-agent: *
 Allow: /
 
 Sitemap: {{ "sitemap.xml" | absURL }}
-# AI-readable site index: {{ "llms.txt" | absURL }}
-# AI-readable full corpus: {{ "llms-full.txt" | absURL }}
+{{- with site.Home.OutputFormats.Get "LLMSTXT" }}
+# AI-readable site index: {{ .Permalink }}
+{{- end }}
+{{- with site.Home.OutputFormats.Get "LLMSFULL" }}
+# AI-readable full corpus: {{ .Permalink }}
+{{- end }}

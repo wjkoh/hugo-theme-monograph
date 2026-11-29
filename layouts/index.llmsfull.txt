@@ -12,7 +12,9 @@ URL: {{ .Permalink }}
 {{- with .OutputFormats.Get "Markdown" }}
 MARKDOWN: {{ .Permalink }}
 {{- end }}
+{{- if not .Date.IsZero }}
 DATE: {{ .Date.Format "2006-01-02" }}
+{{- end }}
 {{- with .Params.tags }}
 TAGS: {{ delimit . ", " }}
 {{- end }}

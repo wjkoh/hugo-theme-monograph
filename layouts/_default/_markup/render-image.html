@@ -1,14 +1,28 @@
 {{- $u := urls.Parse .Destination -}}
 {{- $frag := lower $u.Fragment -}}
-{{- $isWide := or (in $frag "wide") (eq $frag "wide") -}}
-{{- $isBordered := or (in $frag "border") (eq $frag "border") -}}
-{{- $src := strings.TrimSuffix (printf "#%s" $u.Fragment) .Destination -}}
-{{- $classes := slice -}}
-{{- if $isWide }}{{ $classes = $classes | append "is-wide" }}{{ end -}}
-{{- if $isBordered }}{{ $classes = $classes | append "is-bordered" }}{{ end -}}
+{{- $isWide := in $frag "wide" -}}
+{{- $isBordered := in $frag "border" -}}
+{{- $rawSrc := cond (ne $u.Fragment "") (strings.TrimSuffix (printf "#%s" $u.Fragment) .Destination) .Destination -}}
+{{- $src := $rawSrc -}}
+{{- if not (or (strings.HasPrefix $rawSrc "http://") (strings.HasPrefix $rawSrc "https://") (strings.HasPrefix $rawSrc "data:")) -}}
+  {{- with .Page.Resources.GetMatch $rawSrc -}}
+    {{- $src = .RelPermalink -}}
+  {{- else -}}
+    {{- if strings.HasPrefix $rawSrc "/" -}}
+      {{- $src = strings.TrimPrefix "/" $rawSrc | relURL -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- if .IsBlock -}}
+  {{- $classes := slice -}}
+  {{- if $isWide }}{{ $classes = $classes | append "is-wide" }}{{ end -}}
+  {{- if $isBordered }}{{ $classes = $classes | append "is-bordered" }}{{ end -}}
 <figure{{ with $classes }} class="{{ delimit . " " }}"{{ end }}>
   <img src="{{ $src | safeURL }}" alt="{{ .Text }}"{{ with .Title }} title="{{ . }}"{{ end }} loading="lazy" decoding="async">
   {{- if or .Title .Text }}
   <figcaption>{{ .Title | default .Text }}</figcaption>
   {{- end }}
 </figure>
+{{- else -}}
+<img src="{{ $src | safeURL }}" alt="{{ .Text }}"{{ with .Title }} title="{{ . }}"{{ end }} loading="lazy" decoding="async">
+{{- end -}}

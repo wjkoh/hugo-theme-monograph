@@ -63,6 +63,11 @@
     border-radius: 2px;
   }
 
+  .prose p img {
+    display: inline;
+    vertical-align: middle;
+  }
+
   .prose ul,
   .prose ol {
     margin-block: 1.1rem;

@@ -38,7 +38,7 @@
   {{- $vtt := replace ($capRes.Content) "\r\n" "\n" -}}
   {{- range split $vtt "\n\n" -}}
     {{- $block := strings.TrimSpace . -}}
-    {{- if in $block "-->" -}}
+    {{- if and (in $block "-->") (not (hasPrefix $block "NOTE")) (not (hasPrefix $block "STYLE")) (not (hasPrefix $block "REGION")) -}}
       {{- $lines := split $block "\n" -}}
       {{- $timeLine := "" -}}
       {{- $textLines := slice -}}
@@ -49,13 +49,16 @@
           {{- $timeLine = $ln -}}
           {{- $seenTime = true -}}
         {{- else if and $seenTime $ln -}}
-          {{- $textLines = $textLines | append $ln -}}
+          {{- $clean := strings.TrimSpace (replaceRE "<[^>]+>" "" $ln) -}}
+          {{- if $clean -}}
+            {{- $textLines = $textLines | append $clean -}}
+          {{- end -}}
         {{- end -}}
       {{- end -}}
       {{- if and $timeLine (gt (len $textLines) 0) -}}
         {{- $parts := split $timeLine "-->" -}}
-        {{- $startStr := strings.TrimSpace (index $parts 0) -}}
-        {{- $endStr := strings.TrimSpace (index (split (strings.TrimSpace (index $parts 1)) " ") 0) -}}
+        {{- $startStr := replace (strings.TrimSpace (index $parts 0)) "," "." -}}
+        {{- $endStr := replace (strings.TrimSpace (index (split (strings.TrimSpace (index $parts 1)) " ") 0)) "," "." -}}
         {{- /* Convert HH:MM:SS.mmm or MM:SS.mmm to float seconds */ -}}
         {{- $startParts := split $startStr ":" -}}
         {{- $endParts := split $endStr ":" -}}

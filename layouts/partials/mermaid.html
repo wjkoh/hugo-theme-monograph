@@ -4,19 +4,19 @@
   document.addEventListener("DOMContentLoaded", function () {
     if (typeof window.mermaid === "undefined") return;
 
+    var colorSchemeMedia = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+
     function resolveMermaidTheme() {
       var attr = document.documentElement.getAttribute("data-theme");
       if (attr === "dark") return "dark";
       if (attr === "light") return "neutral";
-      return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches
-        ? "dark"
-        : "neutral";
+      return colorSchemeMedia && colorSchemeMedia.matches ? "dark" : "neutral";
     }
 
     var isRendering = false;
     var needsRerender = false;
 
-    async function renderAll(forcedTheme) {
+    async function renderAll() {
       if (isRendering) {
         needsRerender = true;
         return;
@@ -27,7 +27,7 @@
           needsRerender = false;
           window.mermaid.initialize({
             startOnLoad: false,
-            theme: forcedTheme || resolveMermaidTheme(),
+            theme: resolveMermaidTheme(),
             fontFamily: "Inter, -apple-system, BlinkMacSystemFont, sans-serif",
             securityLevel: "strict"
           });
@@ -51,5 +51,12 @@
 
     renderAll();
     window.addEventListener("monograph:theme-change", function () { renderAll(); });
+    if (colorSchemeMedia && typeof colorSchemeMedia.addEventListener === "function") {
+      colorSchemeMedia.addEventListener("change", function () {
+        if (!document.documentElement.hasAttribute("data-theme")) {
+          renderAll();
+        }
+      });
+    }
   });
 </script>
