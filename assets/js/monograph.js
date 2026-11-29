@@ -188,38 +188,53 @@
     var emptyEl = document.getElementById("archive-empty");
     var groups = Array.prototype.slice.call(document.querySelectorAll(".archive-year-group"));
     var totalPosts = filterStatus ? parseInt(filterStatus.getAttribute("data-total") || "0", 10) : 0;
+    var initialStatusText = filterStatus ? filterStatus.textContent : (totalPosts + " posts");
+
+    function normalizeSearch(str) {
+      return (str || "")
+        .toLowerCase()
+        .replace(/[\u2018\u2019\u02bc]/g, "'")
+        .replace(/[\u201c\u201d]/g, '"')
+        .trim();
+    }
+
+    var groupIndex = groups.map(function (group) {
+      var items = Array.prototype.slice.call(group.querySelectorAll(".post-card")).map(function (el) {
+        return { el: el, hay: normalizeSearch(el.getAttribute("data-search") || "") };
+      });
+      return { group: group, items: items };
+    });
 
     function runArchiveFilter() {
       if (!filterInput) return;
-      var q = filterInput.value.trim().toLowerCase();
+      var q = normalizeSearch(filterInput.value);
       var tokens = q ? q.split(/\s+/) : [];
       var shown = 0;
 
-      groups.forEach(function (group) {
-        var items = Array.prototype.slice.call(group.querySelectorAll(".post-card"));
+      groupIndex.forEach(function (entry) {
         var groupShown = 0;
-        items.forEach(function (item) {
-          var hay = item.getAttribute("data-search") || "";
-          var match = tokens.length === 0 || tokens.every(function (tok) { return hay.indexOf(tok) !== -1; });
-          item.hidden = !match;
+        entry.items.forEach(function (item) {
+          var match = tokens.length === 0 || tokens.every(function (tok) { return item.hay.indexOf(tok) !== -1; });
+          item.el.hidden = !match;
           if (match) {
             groupShown++;
             shown++;
           }
         });
-        group.hidden = groupShown === 0;
+        entry.group.hidden = groupShown === 0;
       });
 
       if (filterStatus) {
         filterStatus.textContent = q
           ? ("Showing " + shown + " of " + totalPosts + " posts")
-          : (totalPosts + " posts");
+          : initialStatusText;
       }
       if (emptyEl) emptyEl.hidden = shown > 0;
     }
 
     if (filterInput) {
       filterInput.addEventListener("input", runArchiveFilter);
+      filterInput.addEventListener("search", runArchiveFilter);
       filterInput.addEventListener("keydown", function (ev) {
         if (ev.key === "Escape") {
           filterInput.value = "";
@@ -237,6 +252,10 @@
             filterInput.select();
           }
         }
+      });
+      if (filterInput.value) runArchiveFilter();
+      window.addEventListener("pageshow", function () {
+        if (filterInput.value) runArchiveFilter();
       });
     }
   }

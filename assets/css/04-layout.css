@@ -248,7 +248,12 @@
     border-bottom: 1px solid var(--border-subtle);
   }
 
-  .post-card:last-child {
+  .post-card[hidden] {
+    display: none;
+  }
+
+  .post-card:last-child,
+  .post-card:not([hidden]):not(:has(~ .post-card:not([hidden]))) {
     border-bottom: none;
     padding-bottom: 0;
   }

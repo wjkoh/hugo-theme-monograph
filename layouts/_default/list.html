@@ -43,7 +43,13 @@
           {{- range .Pages }}
           {{- $tagsJoined := "" -}}
           {{- with .Params.tags }}{{- $tagsJoined = delimit . " " -}}{{- end -}}
-          {{- $searchText := lower (printf "%s %s %s %s" .Title (.Summary | plainify) $tagsJoined (.Date.Format "2006 January Jan")) -}}
+          {{- $summaryPlain := .Summary | plainify | htmlUnescape -}}
+          {{- $descPlain := .Params.description | default "" | plainify | htmlUnescape -}}
+          {{- $dateText := "" -}}
+          {{- if not .Date.IsZero -}}
+            {{- $dateText = .Date.Format "2006-01-02 January Jan 2" -}}
+          {{- end -}}
+          {{- $searchText := lower (replaceRE `\s+` " " (printf "%s %s %s %s %s" (.Title | plainify | htmlUnescape) $descPlain $summaryPlain $tagsJoined $dateText)) | strings.TrimSpace -}}
           <li class="post-card" data-search="{{ $searchText }}">
             <div class="post-card-meta">
               {{- if not .Date.IsZero }}

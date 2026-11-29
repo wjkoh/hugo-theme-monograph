@@ -752,6 +752,15 @@
     background: var(--bg-page);
   }
 
+  .archive-filter-input:focus,
+  .archive-filter-input:not(:placeholder-shown) {
+    padding-right: 0.85rem;
+  }
+
+  .archive-filter-input::-webkit-search-cancel-button {
+    cursor: pointer;
+  }
+
   .archive-filter-kbd {
     position: absolute;
     right: 0.65rem;
@@ -765,6 +774,12 @@
     pointer-events: none;
   }
 
+  .archive-filter-field:focus-within .archive-filter-kbd,
+  .archive-filter-input:not(:placeholder-shown) ~ .archive-filter-kbd {
+    opacity: 0;
+    visibility: hidden;
+  }
+
   .archive-filter-status {
     margin: 0;
     font-family: var(--font-sans);
@@ -773,7 +788,7 @@
     font-variant-numeric: tabular-nums;
   }
 
-  .archive-year-group + .archive-year-group {
+  .archive-year-group:not([hidden]) ~ .archive-year-group:not([hidden]) {
     margin-top: 2.6rem;
   }
 
@@ -877,5 +892,10 @@
     color: var(--ink-muted);
     text-align: center;
     max-width: 70ch;
+  }
+
+  /* Ensure HTML [hidden] always overrides author display rules in earlier layers */
+  [hidden] {
+    display: none;
   }
 }

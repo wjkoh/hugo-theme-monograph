@@ -713,31 +713,66 @@ async function main() {
       const input = document.getElementById("archive-filter-input");
       const status = document.getElementById("archive-filter-status");
       const empty = document.getElementById("archive-empty");
+      const kbd = document.querySelector(".archive-filter-kbd");
+      const cards = Array.from(document.querySelectorAll(".archive-year-group .post-card"));
       const years = document.querySelectorAll(".archive-year-group").length;
       if (!input || !status || years === 0) return { ok: false };
 
-      // Filter to a single matching essay
+      const isRenderedVisible = (el) => {
+        if (!el || el.hidden) return false;
+        const cs = getComputedStyle(el);
+        return cs.display !== "none" && cs.visibility !== "hidden" && el.getBoundingClientRect().height > 0;
+      };
+
+      const rawEntityLeak = cards.some(el => /&(?:rsquo|lsquo|ldquo|rdquo|mdash|ndash|amp|#\d+);/i.test(el.getAttribute("data-search") || ""));
+
+      // Filter to a single matching essay and verify real computed CSS visibility (not just .hidden attr)
+      input.focus();
       input.value = "katex";
       input.dispatchEvent(new Event("input", { bubbles: true }));
-      const visibleAfterMatch = Array.from(document.querySelectorAll(".archive-year-group .post-card")).filter(el => !el.hidden).length;
+      const visibleAfterMatch = cards.filter(isRenderedVisible).length;
+      const hiddenCardsStillRendered = cards.filter(el => el.hidden && (getComputedStyle(el).display !== "none" || el.getBoundingClientRect().height > 0)).length;
+      const singleVisibleCard = cards.find(isRenderedVisible);
+      const singleCardBorderBottom = singleVisibleCard ? getComputedStyle(singleVisibleCard).borderBottomStyle : null;
+      const kbdOpacityWhileTyping = kbd ? parseFloat(getComputedStyle(kbd).opacity) : null;
       const statusMatch = status.textContent.trim();
 
       // Filter to zero matches
       input.value = "zzznomatch999";
       input.dispatchEvent(new Event("input", { bubbles: true }));
-      const visibleAfterNone = Array.from(document.querySelectorAll(".archive-year-group .post-card")).filter(el => !el.hidden).length;
-      const emptyVisible = empty && !empty.hidden;
+      const visibleAfterNone = cards.filter(isRenderedVisible).length;
+      const emptyVisible = isRenderedVisible(empty);
 
       // Press Escape to reset
       input.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
-      const visibleAfterReset = Array.from(document.querySelectorAll(".archive-year-group .post-card")).filter(el => !el.hidden).length;
-      return { ok: true, years, visibleAfterMatch, statusMatch, visibleAfterNone, emptyVisible, visibleAfterReset };
+      const visibleAfterReset = cards.filter(isRenderedVisible).length;
+      return {
+        ok: true,
+        years,
+        rawEntityLeak,
+        visibleAfterMatch,
+        hiddenCardsStillRendered,
+        singleCardBorderBottom,
+        kbdOpacityWhileTyping,
+        statusMatch,
+        visibleAfterNone,
+        emptyVisible,
+        visibleAfterReset
+      };
     })()`);
     assert(
-      archiveE2E.ok && archiveE2E.visibleAfterMatch === 1 && archiveE2E.visibleAfterNone === 0 && archiveE2E.emptyVisible && archiveE2E.visibleAfterReset >= 5,
+      archiveE2E.ok &&
+        !archiveE2E.rawEntityLeak &&
+        archiveE2E.visibleAfterMatch === 1 &&
+        archiveE2E.hiddenCardsStillRendered === 0 &&
+        archiveE2E.singleCardBorderBottom === "none" &&
+        archiveE2E.kbdOpacityWhileTyping === 0 &&
+        archiveE2E.visibleAfterNone === 0 &&
+        archiveE2E.emptyVisible &&
+        archiveE2E.visibleAfterReset >= 5,
       `Yearly archive filter E2E failed: ${JSON.stringify(archiveE2E)}`
     );
-    console.log(`✓ Yearly archive & instant client filter E2E verified (${archiveE2E.years} year group, filtered 5→${archiveE2E.visibleAfterMatch}→0→${archiveE2E.visibleAfterReset}).`);
+    console.log(`✓ Yearly archive & instant client filter E2E verified (${archiveE2E.years} year group, computed-visible ${archiveE2E.visibleAfterReset}→${archiveE2E.visibleAfterMatch}→0→${archiveE2E.visibleAfterReset}, 0 CSS hidden leaks).`);
 
     // 10. Native <dialog> click-to-zoom lightbox E2E (image + Mermaid SVG)
     await visit("/posts/figures-visuals-and-media/?theme=light", 1440, 900, false, 1000);
