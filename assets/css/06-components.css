@@ -654,4 +654,48 @@
     line-height: 1.5;
     overflow-x: auto;
   }
+
+  .citation-provenance {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.45rem 0.75rem;
+    margin-top: 0.9rem;
+    padding-top: 0.8rem;
+    border-top: 1px solid var(--border-subtle);
+    font-family: var(--font-sans);
+    font-size: var(--text-xs);
+    color: var(--ink-muted);
+  }
+
+  .provenance-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.14rem 0.5rem;
+    border-radius: var(--radius-sm);
+    background: var(--bg-page);
+    border: 1px solid var(--border-strong);
+    font-weight: 600;
+    font-size: 0.78rem;
+    letter-spacing: 0.02em;
+    color: var(--ink-primary);
+  }
+
+  .provenance-hash {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+  }
+
+  .provenance-hash code {
+    font-family: inherit;
+    font-size: inherit;
+    background: transparent;
+    border: 0;
+    padding: 0;
+    color: var(--ink-secondary);
+  }
+
+  .provenance-hash-full {
+    display: none;
+  }
 }

@@ -4,6 +4,14 @@
 {{- $dateFull := cond $hasDate (.Date.Format "2006, January 2") "n.d." -}}
 {{- $slugKey := replaceRE "[^a-zA-Z0-9]+" "" (lower (path.Base .RelPermalink)) -}}
 {{- $bibKey := printf "%s%s" $year (substr $slugKey 0 18) -}}
+{{- $ots := .Resources.GetMatch "*.ots" -}}
+{{- $otsSha := "" -}}
+{{- if $ots -}}
+  {{- $hex := printf "%x" $ots.Content -}}
+  {{- if and (ge (len $hex) 130) (eq (substr $hex 62 4) "0108") -}}
+    {{- $otsSha = substr $hex 66 64 -}}
+  {{- end -}}
+{{- end -}}
 <section class="citation-box" aria-label="Citation">
   <p class="citation-header">Cite This Article</p>
   <p class="citation-apa">
@@ -18,4 +26,14 @@
   url    = { {{- .Permalink -}} }
 }</code></pre>
   </details>
+  {{- if $ots }}
+  <div class="citation-provenance" aria-label="Cryptographic timestamp provenance">
+    <span class="provenance-badge">OpenTimestamps</span>
+    <a href="{{ $ots.RelPermalink }}" download>{{ path.Base $ots.Name }}</a>
+    {{- if $otsSha }}
+    <span class="provenance-hash" title="SHA-256 digest anchored in OpenTimestamps proof">SHA-256 <code>{{ substr $otsSha 0 16 }}…</code><span class="provenance-hash-full">{{ $otsSha }}</span></span>
+    {{- end }}
+    <a href="https://opentimestamps.org" rel="noopener">Verify ↗</a>
+  </div>
+  {{- end }}
 </section>

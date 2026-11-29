@@ -330,5 +330,21 @@
     .citation-apa {
       margin-bottom: 0;
     }
+
+    .citation-provenance {
+      margin-top: 6pt;
+      padding-top: 5pt;
+      font-size: 7.8pt;
+      gap: 4pt 8pt;
+    }
+
+    .provenance-hash code {
+      display: none;
+    }
+
+    .provenance-hash-full {
+      display: inline;
+      word-break: break-all;
+    }
   }
 }
