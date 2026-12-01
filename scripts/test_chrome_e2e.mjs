@@ -172,6 +172,78 @@ function rgbLuminance(rgbStr) {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
+async function stopChrome(proc, userDataDir) {
+  if (proc && proc.exitCode === null && !proc.killed) {
+    try { proc.kill("SIGTERM"); } catch {}
+    await sleep(300);
+    if (proc.exitCode === null) {
+      try { proc.kill("SIGKILL"); } catch {}
+      await sleep(100);
+    }
+  }
+  if (userDataDir) {
+    try { fs.rmSync(userDataDir, { recursive: true, force: true }); } catch {}
+  }
+}
+
+async function launchChrome(chromeBin, timeoutMs = 45000, maxAttempts = 2) {
+  let lastErr;
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), "monograph-e2e-"));
+    const chromeArgs = [
+      "--headless=new",
+      "--disable-gpu",
+      "--disable-dev-shm-usage",
+      "--disable-background-networking",
+      "--disable-component-update",
+      "--disable-default-apps",
+      "--disable-extensions",
+      "--disable-sync",
+      "--metrics-recording-only",
+      "--mute-audio",
+      "--no-first-run",
+      "--no-default-browser-check",
+      "--password-store=basic",
+      "--use-mock-keychain",
+      "--disable-features=MediaRouter,OptimizationHints,Translate",
+      `--user-data-dir=${userDataDir}`,
+      "--remote-debugging-port=0",
+      "about:blank",
+    ];
+    if (process.platform === "linux") chromeArgs.push("--no-sandbox");
+
+    const proc = spawn(chromeBin, chromeArgs, { stdio: ["ignore", "pipe", "pipe"] });
+    try {
+      const wsBrowserUrl = await new Promise((resolve, reject) => {
+        let buf = "";
+        let settled = false;
+        const finish = (fn, val) => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          fn(val);
+        };
+        const timer = setTimeout(() => finish(reject, new Error(`Chrome startup timeout after ${timeoutMs}ms: ${buf}`)), timeoutMs);
+        proc.once("error", (err) => finish(reject, new Error(`Chrome spawn error: ${err.message}`)));
+        proc.once("exit", (code, signal) => finish(reject, new Error(`Chrome exited early (code=${code}, signal=${signal}): ${buf}`)));
+        proc.stderr.on("data", (d) => {
+          buf += d.toString();
+          const m = buf.match(/DevTools listening on (ws:\/\/[^\s]+)/);
+          if (m) finish(resolve, m[1]);
+        });
+      });
+      return { proc, userDataDir, wsBrowserUrl };
+    } catch (err) {
+      lastErr = err;
+      await stopChrome(proc, userDataDir);
+      if (attempt < maxAttempts) {
+        console.warn(`Chrome launch attempt ${attempt}/${maxAttempts} failed (${err.message.split("\n")[0]}); retrying...`);
+      }
+    }
+  }
+  throw lastErr;
+}
+
 async function main() {
   assert(fs.existsSync(path.join(PUBLIC_DIR, "index.html")), `Build output missing at ${PUBLIC_DIR}. Run task build first.`);
   if (SCREENSHOT_DIR) fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
@@ -188,35 +260,16 @@ async function main() {
   const { server, port } = await startStaticServer(PUBLIC_DIR, basePath);
   const BASE = `http://127.0.0.1:${port}${basePath}`;
   const chromeBin = findChrome();
-  const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), "monograph-e2e-"));
+  const startupTimeoutMs = Number(process.env.CHROME_STARTUP_TIMEOUT_MS) || 45000;
 
-  const chromeArgs = [
-    "--headless=new",
-    "--disable-gpu",
-    "--no-first-run",
-    "--no-default-browser-check",
-    `--user-data-dir=${userDataDir}`,
-    "--remote-debugging-port=0",
-    "about:blank",
-  ];
-  if (process.platform === "linux") chromeArgs.push("--no-sandbox");
-
-  const proc = spawn(chromeBin, chromeArgs, { stdio: ["ignore", "pipe", "pipe"] });
-
+  let proc;
+  let userDataDir;
   let ws;
   try {
-    const wsBrowserUrl = await new Promise((resolve, reject) => {
-      let buf = "";
-      const timer = setTimeout(() => reject(new Error("Chrome startup timeout: " + buf)), 15000);
-      proc.stderr.on("data", (d) => {
-        buf += d.toString();
-        const m = buf.match(/DevTools listening on (ws:\/\/[^\s]+)/);
-        if (m) {
-          clearTimeout(timer);
-          resolve(m[1]);
-        }
-      });
-    });
+    const launched = await launchChrome(chromeBin, startupTimeoutMs, 2);
+    proc = launched.proc;
+    userDataDir = launched.userDataDir;
+    const wsBrowserUrl = launched.wsBrowserUrl;
 
     const httpBase = wsBrowserUrl.replace(/^ws:/, "http:").replace(/\/devtools\/browser\/.*/, "");
     const targets = await (await fetch(`${httpBase}/json/list`)).json();
@@ -849,9 +902,7 @@ async function main() {
     console.log("ALL TIER 2 CHROME VISUAL & E2E TESTS PASSED.");
   } finally {
     try { ws?.close(); } catch {}
-    proc.kill();
-    await sleep(300);
-    try { fs.rmSync(userDataDir, { recursive: true, force: true }); } catch {}
+    await stopChrome(proc, userDataDir);
     server.close();
   }
 }
