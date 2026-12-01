@@ -702,7 +702,7 @@ async function main() {
       `Unexpected materialized @layer order: ${JSON.stringify(monoSheet.layerOrder)}`
     );
     assert(cssom.failedFonts.length === 0, `Failed @font-face loads: ${cssom.failedFonts.join(", ")}`);
-    for (const fam of ["literata", "inter", "jetbrains mono", "katex_main"]) {
+    for (const fam of ["literata", "source sans 3", "jetbrains mono", "katex_main"]) {
       assert(cssom.loadedFamilies.includes(fam), `Expected vendored font ${fam} to load, loaded=${JSON.stringify(cssom.loadedFamilies)}`);
     }
     console.log(`✓ Real Chrome CSSOM (${monoSheet.ruleCount} monograph + ${katexSheet.ruleCount} KaTeX rules, 8 @layers) & vendored fonts (${cssom.loadedFamilies.length} families) materialized cleanly.`);

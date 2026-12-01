@@ -46,7 +46,7 @@ All styles load through a single explicit layer declaration so overrides stay pr
 ## 5. Typography & Color System
 
 * **Editorial Serif (Prose & Display):** `Newsreader` / `Literata` / `Iowan Old Style` / `Georgia` / `ui-serif`.
-* **UI Sans (Nav, Metadata, Table Headers, Captions):** `Inter` / `-apple-system` / `BlinkMacSystemFont` / `system-ui`.
+* **UI Sans (Nav, Metadata, Table Headers, Captions):** `Source Sans 3` / `-apple-system` / `BlinkMacSystemFont` / `system-ui`.
 * **Monospace (Code & Numeric Data):** `JetBrains Mono` / `SFMono-Regular` / `ui-monospace`.
 * **Light Palette:** Warm paper background `#fafaf7`, primary ink `#1c1b18`, secondary ink `#5c5950`, elevated surface `#f2f0ea`, border hairline `#e2dfd6`, accent `#1d4ed8`.
 * **Dark Palette:** Deep charcoal `#141413`, primary ink `#e8e6e0`, secondary ink `#9c988e`, elevated surface `#1e1d1b`, border hairline `#2e2d29`, accent `#79b8ff`.

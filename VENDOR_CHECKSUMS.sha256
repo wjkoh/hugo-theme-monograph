@@ -1,11 +1,11 @@
 # Monograph Vendored Asset SHA-256 Checksums
-# KaTeX 0.16.21 (MIT) | Mermaid 11.12.2 (MIT) | Literata, Inter, JetBrains Mono Latin woff2 (OFL-1.1)
+# KaTeX 0.16.21 (MIT) | Mermaid 11.12.2 (MIT) | Literata, Source Sans 3, JetBrains Mono Latin woff2 (OFL-1.1)
 # Verify with: sha256sum -c VENDOR_CHECKSUMS.sha256
 bb53eb953394531aae36fdd537065c4244eb8542901a3ce914601d932675b8ac  assets/vendor/katex/auto-render.min.js
 0c7351312859d2b8a4ac4d8851f97ca238083948d3305f2842212cc3d89d8757  assets/vendor/katex/katex.min.css
 863811e2baa0849c77bc92d26d44f4d0a4843c2a8ab52c462017dea57316e4d8  assets/vendor/katex/katex.min.js
 d0830a6c05546e9edb8fe20a8f545f3e0dc7c4c3134d584bad9c13a99d7a71e0  assets/vendor/mermaid/mermaid.min.js
-c940764593d0fe5d596be327ca7558855e018039fb78509aa21921fd3644c3e4  static/vendor/fonts/inter-normal.woff2
+587435ca9d90732b8c1ce4958222c6ad3ade2b875500188e1d318efbcb61f4c5  static/vendor/fonts/source-sans-3-normal.woff2
 00ba27973ba2965d3e7e03ee0f2c66491956cda2ecf8cc6066c969696577f47b  static/vendor/fonts/jetbrains-mono-italic.woff2
 2c32b9b3ee358c119e210f6f5195f9bd34894d78a785ff2e95d60e718e400af4  static/vendor/fonts/jetbrains-mono-normal.woff2
 07cc4f2be8b0f8a354f7dbf91078c1246d445e9b5df392becc4e25dfceea9830  static/vendor/fonts/literata-italic.woff2
