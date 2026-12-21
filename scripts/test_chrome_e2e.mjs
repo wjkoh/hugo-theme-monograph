@@ -927,8 +927,15 @@ async function main() {
       const afterKeyRight = counter.textContent.trim();
       document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
       const exited = !deck.classList.contains("is-presenting");
+
+      // Regression checks: container-query scaling, balanced title wrap, and zero vertical table clipping.
+      const frameContainerType = getComputedStyle(frames[0]).containerType;
+      const titleTextWrap = getComputedStyle(document.querySelector(".slide-title")).textWrap;
+      const slideTableOuter = document.querySelector(".slide-body .table-outer");
+      const slideTable = slideTableOuter ? slideTableOuter.querySelector("table") : null;
+      const tableClippedVertically = !!(slideTableOuter && slideTable && slideTable.getBoundingClientRect().height > slideTableOuter.getBoundingClientRect().height + 2);
       return {
-        ok: initialCounter.startsWith("1 / ") && afterNext.startsWith("2 / ") && afterKeyRight.startsWith("3 / ") && presenting && headerDisplay === "none" && visibleFramesInPresent === 1 && exited && aspectRatio >= 1.75 && aspectRatio <= 1.80,
+        ok: initialCounter.startsWith("1 / ") && afterNext.startsWith("2 / ") && afterKeyRight.startsWith("3 / ") && presenting && headerDisplay === "none" && visibleFramesInPresent === 1 && exited && aspectRatio >= 1.75 && aspectRatio <= 1.80 && frameContainerType === "inline-size" && titleTextWrap === "balance" && !tableClippedVertically,
         slideCount: frames.length,
         aspectRatio,
         initialCounter,
@@ -938,12 +945,28 @@ async function main() {
         headerDisplay,
         visibleFramesInPresent,
         exited,
+        frameContainerType,
+        titleTextWrap,
+        tableClippedVertically,
       };
     })()`);
     assert(slidesE2E.ok, `Monograph Slides E2E failed: ${JSON.stringify(slidesE2E)}`);
 
-    // Print PDF 16:9 check for slide deck
+    // Print CSS layout + 16:9 PDF check for slide deck (guards against print media-query collapse & prose h2 shrink)
     await cdp.send("Emulation.setEmulatedMedia", { media: "print" });
+    const slidesPrintCSS = await evalJS(`(() => {
+      const coverGrid = document.querySelector(".slide-cover-grid");
+      const cols = document.querySelector(".slide-cols");
+      const stmtH2 = document.querySelector(".slide-statement h2");
+      const coverCols = coverGrid ? getComputedStyle(coverGrid).gridTemplateColumns.trim().split(/\\s+/).length : 0;
+      const twoCols = cols ? getComputedStyle(cols).gridTemplateColumns.trim().split(/\\s+/).length : 0;
+      const stmtFontPx = stmtH2 ? parseFloat(getComputedStyle(stmtH2).fontSize) : 0;
+      return { coverCols, twoCols, stmtFontPx };
+    })()`);
+    assert(
+      slidesPrintCSS.coverCols === 3 && slidesPrintCSS.twoCols === 2 && slidesPrintCSS.stmtFontPx >= 28,
+      `Monograph Slides print CSS regression (collapsed columns or shrunk statement heading): ${JSON.stringify(slidesPrintCSS)}`
+    );
     const slidesPdf = await cdp.send("Page.printToPDF", {
       printBackground: true,
       preferCSSPageSize: true,
