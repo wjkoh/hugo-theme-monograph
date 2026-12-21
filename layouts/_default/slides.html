@@ -1,0 +1,90 @@
+{{ define "main" }}
+{{- $normalized := replace (replace .Content "<hr />" "<hr>") "<hr/>" "<hr>" -}}
+{{- $rawSlides := split $normalized "<hr>" -}}
+{{- $slides := slice -}}
+{{- range $rawSlides -}}
+  {{- $trimmed := strings.TrimSpace . -}}
+  {{- if ne $trimmed "" -}}
+    {{- $slides = $slides | append $trimmed -}}
+  {{- end -}}
+{{- end -}}
+{{- $total := add 1 (len $slides) -}}
+{{- $kicker := .Params.kicker | default (printf "%s  |  SLIDE DECK" (site.Title | upper)) -}}
+{{- $footerLeft := .Params.slideFooter | default (printf "%s  |  %s" .Title (.Date.Format "January 2, 2006")) -}}
+
+<article class="slides-deck" data-slides-deck="true" data-slide-total="{{ $total }}"{{ with .Params.contentLang }} lang="{{ . }}"{{ end }}>
+  <header class="slides-toolbar" aria-label="Slide deck controls">
+    <div class="slides-toolbar-group">
+      {{- with .Parent }}
+      {{- if .RelPermalink }}
+      <a class="slides-btn" href="{{ .RelPermalink }}">← {{ .Title }}</a>
+      {{- end }}
+      {{- end }}
+      {{- with .OutputFormats.Get "Markdown" }}
+      <a class="slides-btn" href="{{ .RelPermalink }}" title="Raw Markdown for AI agents and readers">index.md</a>
+      {{- end }}
+    </div>
+
+    <div class="slides-toolbar-group slides-nav-group">
+      <button type="button" class="slides-btn" data-slide-prev aria-label="Previous slide">← Prev</button>
+      <span class="slides-counter" data-slide-counter aria-live="polite">1 / {{ $total }}</span>
+      <button type="button" class="slides-btn" data-slide-next aria-label="Next slide">Next →</button>
+    </div>
+
+    <div class="slides-toolbar-group">
+      <button type="button" class="slides-btn" data-slide-present aria-pressed="false" title="Toggle fullscreen presentation mode (P)">Present</button>
+      <button type="button" class="slides-btn" data-slide-print title="Print or save 16:9 PDF">Print PDF</button>
+    </div>
+  </header>
+
+  <section class="slide-frame slide-cover is-active" id="slide-1" data-slide-index="1" aria-label="Slide 1 of {{ $total }}">
+    <div class="slide-cover-top">
+      <div class="slide-kicker">{{ $kicker }}</div>
+      <h1 class="slide-title">{{ .Title }}</h1>
+      {{- with .Params.summary }}
+      <p class="slide-subtitle">{{ . }}</p>
+      {{- end }}
+    </div>
+
+    {{- with .Params.coverCards }}
+    <div class="slide-cover-grid">
+      {{- range . }}
+      <div class="slide-cover-card">
+        {{- with .kicker }}<div class="slide-cover-num">{{ . }}</div>{{- end }}
+        {{- with .title }}<h2>{{ . }}</h2>{{- end }}
+        {{- with .body }}<p>{{ . }}</p>{{- end }}
+      </div>
+      {{- end }}
+    </div>
+    {{- end }}
+
+    <footer class="slide-cover-bar">
+      <div class="slide-cover-meta">
+        {{- with (.Params.author | default site.Params.author) }}
+        <span>{{ . }}</span>
+        {{- end }}
+        {{- if not .Date.IsZero }}
+        <time datetime="{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}">{{ .Date.Format "January 2, 2006" }}</time>
+        {{- end }}
+        {{- with .Params.deckLink }}
+        <a class="slide-pill" href="{{ .url }}">{{ .label }}</a>
+        {{- end }}
+      </div>
+      <span class="slide-num">1 / {{ $total }}</span>
+    </footer>
+  </section>
+
+  {{- range $i, $body := $slides }}
+  {{- $idx := add $i 2 }}
+  <section class="slide-frame" id="slide-{{ $idx }}" data-slide-index="{{ $idx }}" aria-label="Slide {{ $idx }} of {{ $total }}">
+    <div class="slide-body prose">
+      {{ $body | safeHTML }}
+    </div>
+    <footer class="slide-footer">
+      <span>{{ $footerLeft }}</span>
+      <span class="slide-num">{{ $idx }} / {{ $total }}</span>
+    </footer>
+  </section>
+  {{- end }}
+</article>
+{{ end }}

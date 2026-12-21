@@ -348,5 +348,91 @@
       display: inline;
       word-break: break-all;
     }
+
+    /* 16:9 widescreen PDF export for Monograph Slides (layout: "slides") */
+    @page monograph-slide {
+      size: 13.333in 7.5in;
+      margin: 0;
+    }
+
+    .slides-deck {
+      page: monograph-slide;
+      position: static;
+      width: auto;
+      max-width: none;
+      height: auto;
+      margin: 0;
+      padding: 0;
+      gap: 0;
+      background: #ffffff;
+    }
+
+    .slides-toolbar {
+      display: none;
+    }
+
+    .slides-deck .slide-frame,
+    .slides-deck.is-presenting .slide-frame {
+      display: flex;
+      width: 13.333in;
+      height: 7.5in;
+      max-width: none;
+      max-height: none;
+      padding: 0.46in 0.58in 0.40in 0.58in;
+      margin: 0;
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+      background: #ffffff;
+      color: #000000;
+      overflow: hidden;
+      break-after: page;
+      page-break-after: always;
+    }
+
+    .slides-deck .slide-frame:last-child,
+    .slides-deck.is-presenting .slide-frame:last-child {
+      break-after: auto;
+      page-break-after: auto;
+    }
+
+    .slides-deck .slide-cover {
+      border-top: 5px solid #000000;
+    }
+
+    .slides-deck .slide-cover-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .slides-deck .slide-cols {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .slides-deck .slide-cover-card,
+    .slides-deck .slide-card {
+      border-top-color: #000000;
+      border-left-color: #000000;
+    }
+
+    .slides-deck .slide-title,
+    .slides-deck .slide-subtitle,
+    .slides-deck .slide-body,
+    .slides-deck .slide-body h2,
+    .slides-deck .slide-body h3,
+    .slides-deck .slide-cover-card h2,
+    .slides-deck .slide-cover-card p,
+    .slides-deck .slide-card p,
+    .slides-deck .slide-footer,
+    .slides-deck .slide-cover-bar {
+      color: #000000;
+    }
+
+    .slides-deck .slide-cover-card,
+    .slides-deck .slide-card,
+    .slides-deck .slide-callout,
+    .slides-deck .slide-pill {
+      background: #f4f3ee;
+      border-color: #d6d3c8;
+    }
   }
 }

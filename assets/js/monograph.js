@@ -392,4 +392,123 @@
       el.removeAttribute("data-was-closed");
     });
   });
+
+  /* Monograph Slides controller (keyboard navigation, Present mode, print PDF) */
+  var deck = document.querySelector('[data-slides-deck="true"]');
+  if (deck) {
+    var slides = Array.prototype.slice.call(deck.querySelectorAll(".slide-frame"));
+    var prevBtn = deck.querySelector("[data-slide-prev]");
+    var nextBtn = deck.querySelector("[data-slide-next]");
+    var counterEl = deck.querySelector("[data-slide-counter]");
+    var presentBtn = deck.querySelector("[data-slide-present]");
+    var printBtn = deck.querySelector("[data-slide-print]");
+    var currentIdx = 0;
+
+    function clampIdx(i) {
+      return Math.max(0, Math.min(slides.length - 1, i));
+    }
+
+    function updateDeckUI(idx, shouldScroll) {
+      currentIdx = clampIdx(idx);
+      slides.forEach(function (el, i) {
+        el.classList.toggle("is-active", i === currentIdx);
+      });
+      if (counterEl) {
+        counterEl.textContent = (currentIdx + 1) + " / " + slides.length;
+      }
+      if (prevBtn) prevBtn.disabled = currentIdx === 0;
+      if (nextBtn) nextBtn.disabled = currentIdx === slides.length - 1;
+      try {
+        var targetHash = "#slide-" + (currentIdx + 1);
+        if (window.location.hash !== targetHash) {
+          window.history.replaceState(null, "", targetHash);
+        }
+      } catch (_) {}
+      if (shouldScroll && !deck.classList.contains("is-presenting") && slides[currentIdx]) {
+        slides[currentIdx].scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+
+    function setPresenting(on) {
+      var active = Boolean(on);
+      deck.classList.toggle("is-presenting", active);
+      if (presentBtn) {
+        presentBtn.setAttribute("aria-pressed", active ? "true" : "false");
+        presentBtn.textContent = active ? "Exit" : "Present";
+      }
+      updateDeckUI(currentIdx, false);
+    }
+
+    var hashMatch = /^#slide-(\d+)$/.exec(window.location.hash || "");
+    if (hashMatch) {
+      var parsed = parseInt(hashMatch[1], 10);
+      if (!isNaN(parsed) && parsed >= 1 && parsed <= slides.length) {
+        currentIdx = parsed - 1;
+      }
+    }
+    updateDeckUI(currentIdx, false);
+
+    if (prevBtn) {
+      prevBtn.addEventListener("click", function () {
+        updateDeckUI(currentIdx - 1, true);
+      });
+    }
+    if (nextBtn) {
+      nextBtn.addEventListener("click", function () {
+        updateDeckUI(currentIdx + 1, true);
+      });
+    }
+    if (presentBtn) {
+      presentBtn.addEventListener("click", function () {
+        setPresenting(!deck.classList.contains("is-presenting"));
+      });
+    }
+    if (printBtn) {
+      printBtn.addEventListener("click", function () {
+        window.print();
+      });
+    }
+
+    if ("IntersectionObserver" in window && slides.length > 0) {
+      var observer = new IntersectionObserver(function (entries) {
+        if (deck.classList.contains("is-presenting")) return;
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting && entry.intersectionRatio >= 0.55) {
+            var idxAttr = parseInt(entry.target.getAttribute("data-slide-index"), 10);
+            if (!isNaN(idxAttr) && idxAttr - 1 !== currentIdx) {
+              updateDeckUI(idxAttr - 1, false);
+            }
+          }
+        });
+      }, { threshold: [0.55] });
+      slides.forEach(function (el) { observer.observe(el); });
+    }
+
+    document.addEventListener("keydown", function (ev) {
+      var tag = ev.target && ev.target.tagName ? ev.target.tagName.toLowerCase() : "";
+      if (tag === "input" || tag === "textarea" || tag === "select" || (ev.target && ev.target.isContentEditable)) {
+        return;
+      }
+      if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
+      if (ev.key === "ArrowRight" || ev.key === "PageDown" || (ev.key === " " && deck.classList.contains("is-presenting"))) {
+        ev.preventDefault();
+        updateDeckUI(currentIdx + 1, true);
+      } else if (ev.key === "ArrowLeft" || ev.key === "PageUp") {
+        ev.preventDefault();
+        updateDeckUI(currentIdx - 1, true);
+      } else if (ev.key === "Home") {
+        ev.preventDefault();
+        updateDeckUI(0, true);
+      } else if (ev.key === "End") {
+        ev.preventDefault();
+        updateDeckUI(slides.length - 1, true);
+      } else if (ev.key === "p" || ev.key === "P" || ev.key === "f" || ev.key === "F") {
+        ev.preventDefault();
+        setPresenting(!deck.classList.contains("is-presenting"));
+      } else if (ev.key === "Escape" && deck.classList.contains("is-presenting")) {
+        ev.preventDefault();
+        setPresenting(false);
+      }
+    });
+  }
 })();

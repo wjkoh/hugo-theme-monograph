@@ -60,6 +60,7 @@ Every feature works cleanly without JavaScript; small vanilla scripts progressiv
 * **KaTeX Math:** Opt-in per post (`math: true`) via Goldmark passthrough (`\(...\)` inline, `$$...$$` display).
 * **Mermaid Diagrams:** Loaded only on pages containing `mermaid` code fences, themed to match current light/dark mode.
 * **GitHub-Style Alerts:** Native Hugo `render-blockquote.html` renders `> [!NOTE]`, `> [!TIP]`, `> [!IMPORTANT]`, `> [!WARNING]`, and `> [!CAUTION]` into accessible semantic callouts.
+* **Editorial Slide Decks (`layout: "slides"`):** Any Markdown page setting `layout: "slides"` generates a Monograph cover plate from frontmatter and splits subsequent 16:9 slides on standard horizontal rules (`---`). Desktop browsers show scrollable 16:9 plates with optional full-viewport presentation mode (`P`), keyboard navigation (`ArrowLeft`/`ArrowRight`/`Home`/`End`/`Escape`), and exact `13.333in × 7.5in` PDF export via a named `@page monograph-slide` rule that leaves US Letter essay printing untouched.
 
 ## 7. Demo Site & Chrome Visual QA Plan
 

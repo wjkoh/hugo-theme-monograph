@@ -327,6 +327,7 @@ async function main() {
       { slug: "tables-math", path: "/posts/tables-and-quantitative-math/", hasMermaid: false },
       { slug: "code-mermaid", path: "/posts/systems-code-and-diagrams/", hasMermaid: true },
       { slug: "media", path: "/posts/figures-visuals-and-media/", hasMermaid: false },
+      { slug: "slides", path: "/posts/editorial-slide-decks/", hasMermaid: false },
     ];
 
     const viewports = [
@@ -895,6 +896,68 @@ async function main() {
       assert(visited.includes("theme-toggle"), `Tab walk in ${mode} did not reach #theme-toggle: ${JSON.stringify(visited)}`);
     }
     console.log("✓ Keyboard-only accessibility E2E verified (10-stop Tab walk, visible focus rings, zero traps in light & dark).");
+
+    // 12. Monograph Slides interactive Present mode, keyboard navigation & 16:9 PDF export E2E
+    await visit("/posts/editorial-slide-decks/?theme=light", 1440, 900, false, 1000);
+    const slidesE2E = await evalJS(`(async () => {
+      const deck = document.querySelector('[data-slides-deck="true"]');
+      const frames = Array.from(document.querySelectorAll(".slide-frame"));
+      const counter = document.querySelector("[data-slide-counter]");
+      const nextBtn = document.querySelector("[data-slide-next]");
+      const presentBtn = document.querySelector("[data-slide-present]");
+      if (!deck || frames.length < 4 || !counter || !nextBtn || !presentBtn) {
+        return { ok: false, reason: "missing slide controls" };
+      }
+      const initialCounter = counter.textContent.trim();
+      const firstRect = frames[0].getBoundingClientRect();
+      const aspectRatio = +(firstRect.width / firstRect.height).toFixed(2);
+
+      // Click Next -> slide 2
+      nextBtn.click();
+      const afterNext = counter.textContent.trim();
+
+      // Enter Present mode -> header hidden, only active slide visible
+      presentBtn.click();
+      const presenting = deck.classList.contains("is-presenting");
+      const headerDisplay = getComputedStyle(document.querySelector(".site-header")).display;
+      const visibleFramesInPresent = frames.filter(f => getComputedStyle(f).display !== "none").length;
+
+      // Press ArrowRight -> slide 3, then Escape -> exit Present mode
+      document.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
+      const afterKeyRight = counter.textContent.trim();
+      document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+      const exited = !deck.classList.contains("is-presenting");
+      return {
+        ok: initialCounter.startsWith("1 / ") && afterNext.startsWith("2 / ") && afterKeyRight.startsWith("3 / ") && presenting && headerDisplay === "none" && visibleFramesInPresent === 1 && exited && aspectRatio >= 1.75 && aspectRatio <= 1.80,
+        slideCount: frames.length,
+        aspectRatio,
+        initialCounter,
+        afterNext,
+        afterKeyRight,
+        presenting,
+        headerDisplay,
+        visibleFramesInPresent,
+        exited,
+      };
+    })()`);
+    assert(slidesE2E.ok, `Monograph Slides E2E failed: ${JSON.stringify(slidesE2E)}`);
+
+    // Print PDF 16:9 check for slide deck
+    await cdp.send("Emulation.setEmulatedMedia", { media: "print" });
+    const slidesPdf = await cdp.send("Page.printToPDF", {
+      printBackground: true,
+      preferCSSPageSize: true,
+    });
+    const slidesPdfBuf = Buffer.from(slidesPdf.data, "base64");
+    const slidesPdfText = slidesPdfBuf.toString("latin1");
+    assert(slidesPdfBuf.length > 10000, `Slide deck PDF unexpectedly small: ${slidesPdfBuf.length}`);
+    assert(slidesPdfText.includes("/MediaBox [0 0 960") || slidesPdfText.includes("/MediaBox [0 0 959"), "Slide deck PDF did not honor 13.333in x 7.5in (960x540pt) CSS @page size");
+    if (SCREENSHOT_DIR) {
+      fs.mkdirSync(path.join(SCREENSHOT_DIR, "print"), { recursive: true });
+      fs.writeFileSync(path.join(SCREENSHOT_DIR, "print", "slides.pdf"), slidesPdfBuf);
+    }
+    await cdp.send("Emulation.setEmulatedMedia", { media: "screen" });
+    console.log(`✓ Monograph Slides E2E verified (${slidesE2E.slideCount} slides, aspect ${slidesE2E.aspectRatio}, keyboard nav + Present mode + 960x540pt 16:9 PDF).`);
 
     assert(cdp.externalRequests.length === 0, `Third-party network requests detected (must be 100% vendored): ${cdp.externalRequests.join(", ")}`);
     console.log("✓ Zero third-party network requests verified across entire E2E session (100% self-hosted).");
