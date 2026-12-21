@@ -44,7 +44,32 @@ Most teams maintain one typographic system for writing and a completely differen
 
 ---
 
-<div class="slide-kicker">02  |  QUANTITATIVE DATA AND EQUATIONS</div>
+<div class="slide-statement">
+<div class="slide-kicker">02  |  CORE THESIS</div>
+
+## Presentation slides should feel like a published monograph, not a cluttered dashboard.
+
+Container-query typography locks every line break to the 16:9 frame across laptops, 4K screens, and printed paper.
+
+<div class="slide-stat-row">
+  <div>
+    <div class="slide-stat-value">0 KB</div>
+    <div class="slide-stat-label">External Deck Frameworks</div>
+  </div>
+  <div>
+    <div class="slide-stat-value">16:9</div>
+    <div class="slide-stat-label">Container-Locked Scaling</div>
+  </div>
+  <div>
+    <div class="slide-stat-value">#000</div>
+    <div class="slide-stat-label">Laser-Safe Print Ink</div>
+  </div>
+</div>
+</div>
+
+---
+
+<div class="slide-kicker">03  |  QUANTITATIVE DATA AND EQUATIONS</div>
 
 ## Native Tables and Display Equations Fit Cleanly
 
@@ -65,7 +90,7 @@ $$
 
 ---
 
-<div class="slide-kicker">03  |  SYSTEMS CODE AND TWO-COLUMN LAYOUTS</div>
+<div class="slide-kicker">04  |  SYSTEMS CODE AND TWO-COLUMN LAYOUTS</div>
 
 ## Minimal Frontmatter Activates Slide Mode
 
@@ -105,7 +130,7 @@ Write standard Markdown bullets, tables, or code.
 
 ---
 
-<div class="slide-kicker">04  |  PRINT DISCIPLINE</div>
+<div class="slide-kicker">05  |  PRINT DISCIPLINE</div>
 
 ## Laser-Ready 16:9 PDF Without Touching Essay Print
 

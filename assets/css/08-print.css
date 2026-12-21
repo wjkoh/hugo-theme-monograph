@@ -356,6 +356,7 @@
     }
 
     .slides-deck {
+      --slide-accent: #000000;
       page: monograph-slide;
       position: static;
       width: auto;
@@ -374,11 +375,12 @@
     .slides-deck .slide-frame,
     .slides-deck.is-presenting .slide-frame {
       display: flex;
+      container-type: inline-size;
       width: 13.333in;
       height: 7.5in;
       max-width: none;
       max-height: none;
-      padding: 0.46in 0.58in 0.40in 0.58in;
+      padding: 0.48in 0.62in 0.42in 0.62in;
       margin: 0;
       border: 0;
       border-radius: 0;
@@ -397,10 +399,38 @@
     }
 
     .slides-deck .slide-cover {
-      border-top: 5px solid #000000;
+      border-top: 4px solid #000000;
+      justify-content: space-between;
     }
 
-    .slides-deck .slide-cover-grid {
+    .slides-deck .slide-body {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      font-size: 12pt;
+      line-height: 1.5;
+    }
+
+    .slides-deck .slide-body h2 {
+      font-size: 20pt;
+      line-height: 1.2;
+      margin-top: 0;
+    }
+
+    .slides-deck .slide-statement h2 {
+      font-size: 29pt;
+      line-height: 1.16;
+      border-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .slides-deck .slide-body h3 {
+      font-size: 13pt;
+      margin-top: 0;
+    }
+
+    .slides-deck .slide-cover-grid,
+    .slides-deck .slide-statement .slide-stat-row {
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 
@@ -411,7 +441,6 @@
     .slides-deck .slide-cover-card,
     .slides-deck .slide-card {
       border-top-color: #000000;
-      border-left-color: #000000;
     }
 
     .slides-deck .slide-title,
@@ -419,6 +448,11 @@
     .slides-deck .slide-body,
     .slides-deck .slide-body h2,
     .slides-deck .slide-body h3,
+    .slides-deck .slide-kicker,
+    .slides-deck .slide-cover-num,
+    .slides-deck .slide-num,
+    .slides-deck .slide-stat-value,
+    .slides-deck .slide-stat-label,
     .slides-deck .slide-cover-card h2,
     .slides-deck .slide-cover-card p,
     .slides-deck .slide-card p,
@@ -428,11 +462,18 @@
     }
 
     .slides-deck .slide-cover-card,
-    .slides-deck .slide-card,
     .slides-deck .slide-callout,
     .slides-deck .slide-pill {
       background: #f4f3ee;
       border-color: #d6d3c8;
+    }
+
+    .slides-deck .slide-callout {
+      border-left-color: #000000;
+    }
+
+    .slides-deck .slide-card {
+      background: transparent;
     }
   }
 }
