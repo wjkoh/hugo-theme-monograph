@@ -408,7 +408,7 @@
       return Math.max(0, Math.min(slides.length - 1, i));
     }
 
-    function updateDeckUI(idx, shouldScroll) {
+    function updateDeckUI(idx, shouldScroll, updateHash) {
       currentIdx = clampIdx(idx);
       slides.forEach(function (el, i) {
         el.classList.toggle("is-active", i === currentIdx);
@@ -418,12 +418,14 @@
       }
       if (prevBtn) prevBtn.disabled = currentIdx === 0;
       if (nextBtn) nextBtn.disabled = currentIdx === slides.length - 1;
-      try {
-        var targetHash = "#slide-" + (currentIdx + 1);
-        if (window.location.hash !== targetHash) {
-          window.history.replaceState(null, "", targetHash);
-        }
-      } catch (_) {}
+      if (updateHash !== false) {
+        try {
+          var targetHash = "#slide-" + (currentIdx + 1);
+          if (window.location.hash !== targetHash) {
+            window.history.replaceState(null, "", targetHash);
+          }
+        } catch (_) {}
+      }
       if (shouldScroll && !deck.classList.contains("is-presenting") && slides[currentIdx]) {
         slides[currentIdx].scrollIntoView({ behavior: "smooth", block: "start" });
       }
@@ -436,7 +438,7 @@
         presentBtn.setAttribute("aria-pressed", active ? "true" : "false");
         presentBtn.textContent = active ? "Exit" : "Present";
       }
-      updateDeckUI(currentIdx, false);
+      updateDeckUI(currentIdx, false, Boolean(hashMatch));
     }
 
     var hashMatch = /^#slide-(\d+)$/.exec(window.location.hash || "");
@@ -446,7 +448,7 @@
         currentIdx = parsed - 1;
       }
     }
-    updateDeckUI(currentIdx, false);
+    updateDeckUI(currentIdx, false, Boolean(hashMatch));
 
     if (prevBtn) {
       prevBtn.addEventListener("click", function () {

@@ -12,7 +12,12 @@
 {{- $kicker := .Params.kicker | default (printf "%s  |  SLIDE DECK" (site.Title | upper)) -}}
 {{- $footerLeft := .Params.slideFooter | default (printf "%s  |  %s" .Title (.Date.Format "January 2, 2006")) -}}
 
-<article class="slides-deck" data-slides-deck="true" data-slide-total="{{ $total }}"{{ with .Params.contentLang }} lang="{{ . }}"{{ end }}>
+{{- $slideThemeClass := "" -}}
+{{- if eq (.Params.slideTheme | default "") "institutional" -}}
+  {{- $slideThemeClass = " slides-theme-institutional" -}}
+{{- end -}}
+
+<article class="slides-deck{{ $slideThemeClass }}" data-slides-deck="true" data-slide-total="{{ $total }}"{{ with .Params.contentLang }} lang="{{ . }}"{{ end }}>
   <header class="slides-toolbar" aria-label="Slide deck controls">
     <div class="slides-toolbar-group">
       {{- with .Parent }}

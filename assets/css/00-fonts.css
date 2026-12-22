@@ -1,4 +1,31 @@
-/* Self-hosted Latin variable woff2 fonts (Literata, Source Sans 3, JetBrains Mono) — OFL-1.1 */
+/* Self-hosted Latin variable + Korean KS X 1001 subset woff2 fonts (Literata, Source Sans 3, JetBrains Mono, Pretendard) — OFL-1.1 */
+
+@font-face {
+  font-family: 'Pretendard';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(../vendor/fonts/pretendard-ko-regular.woff2) format('woff2');
+  unicode-range: U+AC00-D7AF, U+1100-11FF, U+3130-318F, U+A960-A97F, U+D7B0-D7FF;
+}
+
+@font-face {
+  font-family: 'Pretendard';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(../vendor/fonts/pretendard-ko-semibold.woff2) format('woff2');
+  unicode-range: U+AC00-D7AF, U+1100-11FF, U+3130-318F, U+A960-A97F, U+D7B0-D7FF;
+}
+
+@font-face {
+  font-family: 'Pretendard';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(../vendor/fonts/pretendard-ko-bold.woff2) format('woff2');
+  unicode-range: U+AC00-D7AF, U+1100-11FF, U+3130-318F, U+A960-A97F, U+D7B0-D7FF;
+}
 
 @font-face {
   font-family: 'Source Sans 3';
