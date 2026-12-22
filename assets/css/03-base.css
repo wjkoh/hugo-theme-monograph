@@ -32,6 +32,30 @@
 
   :lang(ko) {
     word-break: keep-all;
+    overflow-wrap: break-word;
+  }
+
+  /* Calibrate Korean essays to self-hosted Pretendard + Source Sans 3 (~46-49 CPL in 690px rail) */
+  article:lang(ko) {
+    font-family: var(--font-sans);
+    font-size: clamp(1.0625rem, 1.03rem + 0.16vw, 1.15625rem);
+    line-height: 1.78;
+    letter-spacing: -0.01em;
+  }
+
+  article:lang(ko) :is(h1, h2, h3, .article-title, .article-deck) {
+    font-family: var(--font-sans);
+  }
+
+  article:lang(ko) :is(h1, h2, .article-title) {
+    font-weight: 700;
+    letter-spacing: -0.025em;
+  }
+
+  @media (max-width: 640px) {
+    article:lang(ko) {
+      line-height: 1.68;
+    }
   }
 
   main {
