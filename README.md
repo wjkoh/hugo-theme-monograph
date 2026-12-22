@@ -6,7 +6,7 @@ A standards-first Hugo theme built from scratch for long-form technical essays, 
 
 - **Live Demo:** https://wjkoh.com/hugo-theme-monograph/
 - **Production Site:** https://wjkoh.com/
-- **Latest Release:** [`v0.2.1`](https://github.com/wjkoh/hugo-theme-monograph/releases/tag/v0.2.1)
+- **Latest Release:** [`v0.3.1`](https://github.com/wjkoh/hugo-theme-monograph/releases/tag/v0.3.1)
 - **Design Document:** [DESIGN.md](https://github.com/wjkoh/hugo-theme-monograph/blob/main/DESIGN.md)
 - **License:** [MIT](https://github.com/wjkoh/hugo-theme-monograph/blob/main/LICENSE)
 
@@ -32,6 +32,12 @@ A standards-first Hugo theme built from scratch for long-form technical essays, 
 |---|---|---|
 | ![Mobile homepage in light mode](https://raw.githubusercontent.com/wjkoh/hugo-theme-monograph/main/docs/screenshots/mobile-light.png) | ![Mobile GitHub-style alert callouts in dark mode](https://raw.githubusercontent.com/wjkoh/hugo-theme-monograph/main/docs/screenshots/mobile-callouts-dark.png) | ![US Letter printed page forced to crisp light paper](https://raw.githubusercontent.com/wjkoh/hugo-theme-monograph/main/docs/screenshots/print-us-letter.png) |
 
+### Native 16:9 Editorial Slide Decks & Pure-Black PDF Export (`layout: "slides"`)
+
+| Desktop Slide Deck Overview | 16:9 Pure-Black Laser Print (`13.333in × 7.5in`) |
+|---|---|
+| ![Native 16:9 editorial slide deck in light mode](https://raw.githubusercontent.com/wjkoh/hugo-theme-monograph/main/docs/screenshots/desktop-slides-light.png) | ![16:9 pure-black slide PDF export](https://raw.githubusercontent.com/wjkoh/hugo-theme-monograph/main/docs/screenshots/print-slides.png) |
+
 ### Plain Audio & Synchronized WebVTT Subtitles (Desktop Light)
 
 ![Plain HTML5 audio player and spoken narration with synchronized WebVTT subtitles and clickable transcript](https://raw.githubusercontent.com/wjkoh/hugo-theme-monograph/main/docs/screenshots/desktop-audio-subtitles-light.png)
@@ -49,7 +55,7 @@ A standards-first Hugo theme built from scratch for long-form technical essays, 
 - **Automatic Hugo-Native OG Cards & Native `<dialog>` Lightbox:** Generates warm-paper 1200×630 PNG social cards at build time via `images.Text` (`autoOG = true`, zero external tools) whenever a post lacks a custom `og-image.png`, and pairs figures and Mermaid SVGs with a zero-dependency `<dialog>` click-to-zoom lightbox with focus restoration.
 - **Automatic OpenTimestamps Provenance & i18n:** Detects any `*.ots` proof file bundled beside an article, extracts its Bitcoin-anchored `SHA-256` digest directly from the OpenTimestamps v1 binary header at build time, displays a downloadable verification badge inside the citation box (with full 64-character hash on printed paper), and routes UI strings through `i18n/en.toml`.
 - **AI-Agent Native Publishing:** Generates raw Markdown twins (`index.md`) beside every HTML article with `<link rel="alternate" type="text/markdown">`, site-wide `/llms.txt` and `/llms-full.txt`, Schema.org `BlogPosting` + `Person` `sameAs` JSON-LD, and AI-fetcher-friendly `robots.txt`.
-- **100% Self-Hosted, Zero External CDNs:** KaTeX `0.16.21`, Mermaid `11.12.2`, Latin variable `.woff2` fonts (`Literata`, `Source Sans 3`, `JetBrains Mono`), and the KS X 1001 Korean `.woff2` subset (`Pretendard` v1.3.9 loaded strictly on Hangul `unicode-range`) are vendored locally, verified against [`VENDOR_CHECKSUMS.sha256`](https://github.com/wjkoh/hugo-theme-monograph/blob/main/VENDOR_CHECKSUMS.sha256), and served via Hugo Pipes with `sha384` Subresource Integrity (`integrity="sha384-..."`).
+- **100% Self-Hosted, Zero External CDNs:** KaTeX `0.16.21`, Mermaid `11.12.2`, Latin variable `.woff2` fonts (`Literata`, `Source Sans 3`, `JetBrains Mono`), and the KS X 1001 Korean `.woff2` subset (`Pretendard` v1.3.9 loaded strictly on Hangul `unicode-range`, calibrated for `:lang(ko)` essays at `18.5px` / `1.78` line-height) are vendored locally, verified against [`VENDOR_CHECKSUMS.sha256`](https://github.com/wjkoh/hugo-theme-monograph/blob/main/VENDOR_CHECKSUMS.sha256), and served via Hugo Pipes with `sha384` Subresource Integrity (`integrity="sha384-..."`).
 - **Monograph Design Family:** Paired with [wjkoh/monograph-ui](https://github.com/wjkoh/monograph-ui) for standalone web dashboards, operator consoles, and single-file offline `file://` HTML decks using identical SHA-256-verified fonts, slide primitives, `:lang(ko)` typography rules, and pure `#000000` monochrome laser printouts.
 - **Opt-In Math & Diagrams:** KaTeX loads only on pages setting `math: true` (using `\(...\)` inline and `$$...$$` display so currency `$100` never collides), and Mermaid loads only on pages containing `mermaid` fences.
 
@@ -76,7 +82,7 @@ Install Monograph as a **Hugo Module** (recommended):
 
 ```bash
 hugo mod init github.com/yourname/your-site
-hugo mod get github.com/wjkoh/hugo-theme-monograph@v0.2.1
+hugo mod get github.com/wjkoh/hugo-theme-monograph@v0.3.1
 ```
 
 ```toml
